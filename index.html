@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>全球股市同圖回測儀表板 (1999–2026)｜台股・美股・滬深・日本・美國利率定存</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M5 23l7-9 5 4 10-12' stroke='%2334d399' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
       --background: #f8fafc;
@@ -29,15 +28,325 @@
         --primary-foreground: #09090b;
       }
     }
-    * { box-sizing: border-box; }
-    body {
+    /* Zero-dependency semantic CSS (100% offline-ready, adapts automatically to host theme variables) */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
       margin: 0;
       padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: none; border: none; padding: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .hidden { display: none !important; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 22px 20px 32px; gap: 16px; }
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (min-width: 640px) {
+      .page-header { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+    }
+    .eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .eyebrow-caps { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    h1 {
+      margin: 4px 0 2px;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--foreground);
+    }
+    @media (min-width: 640px) { h1 { font-size: 24px; } }
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+    .subtext { margin: 2px 0 0; font-size: 12.5px; color: var(--muted-foreground); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .panel-stack { display: flex; flex-direction: column; gap: 12px; }
+    .panel-head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .panel-head { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+
+    /* Buttons & Segmented Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: opacity 130ms ease, background-color 130ms ease, border-color 130ms ease;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: 0.84; }
+    .btn-muted { color: var(--muted-foreground); }
+    .btn-muted:hover { color: var(--foreground); }
+    .btn-xs { padding: 3px 8px; border-radius: 6px; background: var(--background); }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      padding: 2px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .seg-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+    .seg-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .seg-grid-4 .seg-btn { padding: 4px 4px; }
+    .seg-btn:hover { color: var(--foreground); }
+    .seg-btn.is-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Market Toggle Bar */
+    .toggle-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mkt-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted-foreground);
+      opacity: 0.62;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease, opacity 120ms ease, background-color 120ms ease;
+    }
+    .mkt-toggle:hover { opacity: 0.92; }
+    .mkt-toggle.is-on {
+      background: var(--background);
+      color: var(--foreground);
+      opacity: 1;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+
+    /* Controls Grid */
+    .mobile-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    @media (min-width: 640px) { .mobile-controls-bar { display: none; } }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (min-width: 640px) { .controls-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .controls-grid { grid-template-columns: repeat(4, 1fr); } }
+    .ctrl-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .ctrl-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .ctrl-label { font-weight: 500; white-space: nowrap; }
+    .ctrl-value { color: var(--foreground); white-space: nowrap; }
+    .input-field, .select-field {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 13px;
+      outline: none;
+    }
+    .input-field:focus, .select-field:focus { border-color: var(--primary); }
+    .select-field { width: auto; font-size: 12px; cursor: pointer; }
+    .search-field { width: 150px; padding: 5px 10px; font-size: 12px; }
+    .range-slider { width: 100%; accent-color: var(--primary); cursor: pointer; margin: 4px 0; }
+    .ctrl-misc-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      user-select: none;
+      margin-top: 4px;
+    }
+    .chk-label input { accent-color: var(--primary); cursor: pointer; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) {
+      .kpi-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .kpi-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+      .kpi-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .kpi-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--foreground); }
+    .kpi-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-row-sub {
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .kpi-big { font-size: 18px; font-weight: 650; color: var(--foreground); }
+    .kpi-med { font-size: 15px; font-weight: 600; color: var(--foreground); }
+    .kpi-sm { font-size: 13px; color: var(--foreground); }
+    .kpi-meta { font-size: 12px; color: var(--muted-foreground); }
+
+    /* Pinned Banner */
+    .pinned-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+    @media (min-width: 640px) {
+      .pinned-banner { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+    }
+    .pinned-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .cat-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .pinned-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 4px;
+      color: var(--foreground);
+    }
+
+    /* Legend & Canvas */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-line { width: 12px; height: 2px; display: inline-block; }
+    .legend-dash { width: 12px; height: 0; border-top: 2px dashed; display: inline-block; }
+
+    .chart-wrap { position: relative; width: 100%; }
     .chart-canvas {
       display: block;
       width: 100%;
@@ -46,232 +355,306 @@
     }
     .tooltip-card {
       pointer-events: none;
-      transition: opacity 100ms ease;
-      backdrop-filter: blur(10px);
+      position: absolute;
+      z-index: 20;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      padding: 10px 12px;
+      font-size: 12px;
+      min-width: 260px;
+      max-width: 335px;
     }
-    .event-chip, .mkt-toggle {
-      transition: transform 130ms ease, border-color 130ms ease, background-color 130ms ease, opacity 130ms ease;
+    .tip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .tip-rows { display: flex; flex-direction: column; gap: 4px; }
+    .tip-row { display: flex; justify-content: space-between; gap: 12px; }
+    .tip-sep { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (min-width: 1024px) { .compare-grid { grid-template-columns: 1fr 1fr; } }
+
+    /* Event Timeline */
+    .cat-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+    .cat-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-btn.is-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .event-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 640px) { .event-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .event-grid { grid-template-columns: repeat(3, 1fr); } }
+    .event-chip {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease;
     }
     .event-chip:hover { transform: translateY(-1px); }
-    input[type="number"]::-webkit-inner-spin-button { opacity: 0.6; }
+    .event-chip.is-pinned { border-color: var(--primary); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+    .event-chip-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .event-chip-title { font-size: 13px; font-weight: 600; color: var(--foreground); margin-top: 4px; }
+    .event-chip-desc { font-size: 12px; color: var(--muted-foreground); margin-top: 3px; line-height: 1.45; }
+
+    /* Tables */
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ledger-table { min-width: 780px; }
+    th, td { padding: 8px 8px; border-bottom: 1px solid var(--border); }
+    th { font-weight: 500; color: var(--muted-foreground); text-align: right; white-space: nowrap; }
+    td { text-align: right; white-space: nowrap; }
+    th.left, td.left { text-align: left; padding-left: 0; }
+    tbody tr:hover { background: rgba(127, 127, 127, 0.06); }
+    .cmp-row { cursor: pointer; }
+    .cmp-row.is-off { opacity: 0.45; }
+    .ev-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+      font-weight: 400;
+    }
+    .omit-row td { text-align: center; color: var(--muted-foreground); padding: 10px; }
+    .table-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .footnote { font-size: 12px; color: var(--muted-foreground); margin-top: 8px; line-height: 1.5; }
+    footer {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      padding-top: 4px;
+    }
+    @media (min-width: 640px) { footer { flex-direction: row; justify-content: space-between; } }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] min-h-full">
-  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4">
+<body>
+  <div class="container">
 
     <!-- Header -->
-    <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between pb-3 border-b border-[var(--border)]">
-      <div class="space-y-1 min-w-0">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
-          <span class="font-medium tracking-wide uppercase">Multi-Market Overlay Backtest</span>
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-caps">Multi-Market Overlay Backtest</span>
           <span>•</span>
           <span>1999/01 — 2026/01 實證歷史日收盤 &amp; 美國基準利率</span>
         </div>
-        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">
-          全球四大股市同圖對比回測（含美國基準利率存款）
-        </h1>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+        <h1>全球四大股市同圖對比回測（含美國基準利率存款）</h1>
+        <p class="subtext">
           在同一張圖表自由增減台股、美股、滬深、日股與美國利率定存（^IRX），直觀比較每年高點 vs 低點投入的資產成長與年化報酬率（XIRR）。
         </p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnExportCsv" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
-          匯出明細 CSV
-        </button>
-        <button id="btnResetParams" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
-          重設預設值
-        </button>
+      <div class="header-actions">
+        <button id="btnExportCsv" type="button" class="btn">匯出明細 CSV</button>
+        <button id="btnResetParams" type="button" class="btn btn-muted">重設預設值</button>
       </div>
     </header>
 
     <!-- Multi-Select Market & Deposit Toggle Bar -->
-    <section aria-label="同圖增減市場與存款基準" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2">
-          <span class="font-semibold text-[var(--foreground)]">點擊自由增減同圖標的</span>
-          <span class="text-[var(--muted-foreground)]">（實線＝每年低點，虛線＝每年高點）</span>
+    <section aria-label="同圖增減市場與存款基準" class="panel panel-stack">
+      <div class="toggle-header">
+        <div>
+          <strong style="color:var(--foreground)">點擊自由增減同圖標的</strong>
+          <span style="color:var(--muted-foreground)">（實線＝每年低點，虛線＝每年高點）</span>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-preset="default4" class="preset-btn px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">四大股市＋存款</button>
-          <button type="button" data-preset="all" class="preset-btn px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">全選（含滬深300）</button>
-          <button type="button" data-preset="twus" class="preset-btn px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">台股 vs 美股＋存款</button>
-          <button type="button" data-preset="twonly" class="preset-btn px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">僅看台股＋存款</button>
+        <div class="toggle-row" style="gap:6px">
+          <button type="button" data-preset="default4" class="btn btn-xs btn-muted preset-btn">四大股市＋存款</button>
+          <button type="button" data-preset="all" class="btn btn-xs btn-muted preset-btn">全選（含滬深300）</button>
+          <button type="button" data-preset="twus" class="btn btn-xs btn-muted preset-btn">台股 vs 美股＋存款</button>
+          <button type="button" data-preset="twonly" class="btn btn-xs btn-muted preset-btn">僅看台股＋存款</button>
         </div>
       </div>
-      <div id="marketToggleBar" class="flex flex-wrap items-center gap-2"></div>
+      <div id="marketToggleBar" class="toggle-row"></div>
     </section>
 
     <!-- Parameter Controls Panel -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4">
-      <div class="flex items-center justify-between sm:hidden mb-2">
-        <span class="text-xs font-medium text-[var(--muted-foreground)]">回測參數與顯示設定</span>
-        <button id="btnToggleMobileControls" type="button" class="text-xs text-[var(--primary)] font-medium">展開 / 收合</button>
+    <section class="panel">
+      <div class="mobile-controls-bar">
+        <span style="color:var(--muted-foreground);font-weight:500">回測參數與顯示設定</span>
+        <button id="btnToggleMobileControls" type="button" style="color:var(--primary);font-weight:600;cursor:pointer">展開 / 收合</button>
       </div>
-      <div id="controlsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-        <!-- Annual Investment -->
-        <div class="lg:col-span-3 space-y-1.5">
-          <div class="flex items-center justify-between text-xs">
-            <label for="inputAmount" class="text-[var(--muted-foreground)] font-medium whitespace-nowrap">每年投入金額</label>
-            <div class="flex gap-1">
-              <button type="button" data-amt="10000" class="amt-preset px-1.5 py-0.5 rounded text-xs border border-[var(--border)] hover:opacity-80 cursor-pointer">1萬</button>
-              <button type="button" data-amt="50000" class="amt-preset px-1.5 py-0.5 rounded text-xs border border-[var(--border)] hover:opacity-80 cursor-pointer">5萬</button>
-              <button type="button" data-amt="100000" class="amt-preset px-1.5 py-0.5 rounded text-xs border border-[var(--border)] hover:opacity-80 cursor-pointer">10萬</button>
+      <div id="controlsGrid" class="controls-grid">
+        <div class="ctrl-block">
+          <div class="ctrl-label-row">
+            <label for="inputAmount" class="ctrl-label">每年投入金額</label>
+            <div class="toggle-row" style="gap:4px">
+              <button type="button" data-amt="10000" class="btn btn-xs amt-preset">1萬</button>
+              <button type="button" data-amt="50000" class="btn btn-xs amt-preset">5萬</button>
+              <button type="button" data-amt="100000" class="btn btn-xs amt-preset">10萬</button>
             </div>
           </div>
-          <input id="inputAmount" type="number" min="100" max="10000000" step="1000" value="10000"
-            class="w-full px-3 py-1.5 rounded-lg text-sm font-mono bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          <input id="inputAmount" type="number" min="100" max="10000000" step="1000" value="10000" class="input-field mono" />
         </div>
 
-        <!-- Start Year -->
-        <div class="lg:col-span-3 space-y-1.5">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <label for="inputStartYear" class="text-[var(--muted-foreground)] font-medium whitespace-nowrap">回測起始年份</label>
-            <span id="yearRangeLabel" class="font-mono text-[var(--foreground)] whitespace-nowrap">1999–2025（27年）</span>
+        <div class="ctrl-block">
+          <div class="ctrl-label-row">
+            <label for="inputStartYear" class="ctrl-label">回測起始年份</label>
+            <span id="yearRangeLabel" class="ctrl-value mono">1999–2025（27年）</span>
           </div>
-          <input id="inputStartYear" type="range" min="1999" max="2020" value="1999"
-            class="w-full accent-[var(--primary)] cursor-pointer" />
+          <input id="inputStartYear" type="range" min="1999" max="2020" value="1999" class="range-slider" />
         </div>
 
-        <!-- Strategy Filter -->
-        <div class="lg:col-span-3 space-y-1.5">
-          <span class="block text-xs text-[var(--muted-foreground)] font-medium">同圖進場策略曲線</span>
-          <div class="grid grid-cols-4 rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs" id="stratModeGroup">
-            <button type="button" data-strat="both" class="strat-btn py-1 rounded-md font-medium cursor-pointer transition">高低同顯</button>
-            <button type="button" data-strat="lo" class="strat-btn py-1 rounded-md font-medium cursor-pointer transition">僅低點</button>
-            <button type="button" data-strat="hi" class="strat-btn py-1 rounded-md font-medium cursor-pointer transition">僅高點</button>
-            <button type="button" data-strat="fi" class="strat-btn py-1 rounded-md font-medium cursor-pointer transition">僅首日</button>
+        <div class="ctrl-block">
+          <span class="ctrl-label" style="font-size:12px;color:var(--muted-foreground)">同圖進場策略曲線</span>
+          <div class="seg-group seg-grid-4" id="stratModeGroup">
+            <button type="button" data-strat="both" class="seg-btn strat-btn">高低同顯</button>
+            <button type="button" data-strat="lo" class="seg-btn strat-btn">僅低點</button>
+            <button type="button" data-strat="hi" class="seg-btn strat-btn">僅高點</button>
+            <button type="button" data-strat="fi" class="seg-btn strat-btn">僅首日</button>
           </div>
         </div>
 
-        <!-- Events + Scale + 2026 Toggle -->
-        <div class="lg:col-span-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="space-y-1">
-            <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5" id="eventModeGroup">
-              <button type="button" data-evmode="key" class="ev-mode-btn px-2 py-0.5 rounded-md font-medium cursor-pointer transition">重點事件</button>
-              <button type="button" data-evmode="all" class="ev-mode-btn px-2 py-0.5 rounded-md font-medium cursor-pointer transition">全部</button>
-              <button type="button" data-evmode="off" class="ev-mode-btn px-2 py-0.5 rounded-md font-medium cursor-pointer transition">隱藏</button>
+        <div class="ctrl-misc-row">
+          <div>
+            <div class="seg-group" id="eventModeGroup">
+              <button type="button" data-evmode="key" class="seg-btn ev-mode-btn" style="padding:3px 8px">重點事件</button>
+              <button type="button" data-evmode="all" class="seg-btn ev-mode-btn" style="padding:3px 8px">全部</button>
+              <button type="button" data-evmode="off" class="seg-btn ev-mode-btn" style="padding:3px 8px">隱藏</button>
             </div>
-            <label class="flex items-center gap-1.5 cursor-pointer select-none text-[var(--muted-foreground)]">
-              <input id="chkInclude2026" type="checkbox" class="accent-[var(--primary)] rounded cursor-pointer" />
-              <span>納入 2026/01 第 28 筆</span>
-            </label>
+            <div>
+              <label class="chk-label">
+                <input id="chkInclude2026" type="checkbox" />
+                <span>納入 2026/01 第 28 筆</span>
+              </label>
+            </div>
           </div>
-          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5" id="scaleModeGroup">
-            <button type="button" data-scale="linear" class="scale-btn px-2 py-1 rounded-md font-medium cursor-pointer transition">線性</button>
-            <button type="button" data-scale="log" class="scale-btn px-2 py-1 rounded-md font-medium cursor-pointer transition">對數</button>
+          <div class="seg-group" id="scaleModeGroup">
+            <button type="button" data-scale="linear" class="seg-btn scale-btn" style="padding:4px 8px">線性</button>
+            <button type="button" data-scale="log" class="seg-btn scale-btn" style="padding:4px 8px">對數</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Dynamic KPI Cards Grid (One card per active market + US Deposit) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5" id="kpiGrid"></section>
+    <!-- Dynamic KPI Cards Grid -->
+    <section class="kpi-grid cols-5" id="kpiGrid"></section>
 
-    <!-- Pinned Event Callout Banner -->
-    <div id="pinnedEventBanner" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2 text-xs">
-      <div class="flex items-start gap-2.5 min-w-0">
-        <span id="pinnedEventBadge" class="shrink-0 px-2 py-0.5 rounded-md font-medium text-xs mt-0.5"></span>
-        <div class="min-w-0 space-y-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <strong id="pinnedEventTitle" class="text-sm text-[var(--foreground)]"></strong>
-            <span id="pinnedEventDate" class="font-mono text-[var(--muted-foreground)]"></span>
+    <!-- Pinned Event Banner -->
+    <div id="pinnedEventBanner" class="panel pinned-banner hidden">
+      <div class="pinned-left">
+        <span id="pinnedEventBadge" class="cat-pill"></span>
+        <div style="min-width:0">
+          <div class="toggle-row" style="gap:8px">
+            <strong id="pinnedEventTitle" style="font-size:14px;color:var(--foreground)"></strong>
+            <span id="pinnedEventDate" class="mono" style="color:var(--muted-foreground)"></span>
           </div>
-          <p id="pinnedEventDesc" class="text-[var(--muted-foreground)]"></p>
-          <div id="pinnedEventMetrics" class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[var(--foreground)] pt-0.5"></div>
+          <p id="pinnedEventDesc" class="subtext" style="margin-top:3px"></p>
+          <div id="pinnedEventMetrics" class="pinned-metrics mono"></div>
         </div>
       </div>
-      <button id="btnClearPin" type="button" class="shrink-0 self-start px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
-        取消鎖定
-      </button>
+      <button id="btnClearPin" type="button" class="btn btn-muted" style="flex-shrink:0">取消鎖定</button>
     </div>
 
     <!-- Chart 1: Multi-Market Portfolio Value / Normalized Index -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div class="space-y-0.5">
-          <h2 id="mainChartTitle" class="text-sm sm:text-base font-semibold text-[var(--foreground)]">
-            多市場累積資產成長同圖對比（含美國利率存款）
-          </h2>
-          <p id="mainChartDesc" class="text-xs text-[var(--muted-foreground)]">
-            滑鼠懸停可同時間點並排比對所有已開啟市場與美國定存利息；點擊上方事件標籤可同步鎖定歷史節點。
-          </p>
-        </div>
-        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs shrink-0 self-start sm:self-auto" id="mainChartModeGroup">
-          <button type="button" data-chart="portfolio" class="main-mode-btn px-2.5 py-1 rounded-md font-medium cursor-pointer transition">資產成長同圖</button>
-          <button type="button" data-chart="index" class="main-mode-btn px-2.5 py-1 rounded-md font-medium cursor-pointer transition">大盤相對走勢</button>
-        </div>
-      </div>
-
-      <div id="mainChartLegend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)]"></div>
-
-      <div class="relative w-full" id="mainChartWrap">
-        <canvas id="mainCanvas" class="chart-canvas" style="height: 390px;"></canvas>
-        <div id="mainTooltip" class="tooltip-card hidden absolute z-20 rounded-xl border border-[var(--border)] bg-[var(--card)]/95 shadow-lg p-3 text-xs min-w-[260px] max-w-[330px]"></div>
-      </div>
-    </section>
-
-    <!-- Chart 2: Synchronized Multi-Market Annualized Return (XIRR) / US Rate -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div class="space-y-0.5">
-          <h2 id="irrChartTitle" class="text-sm sm:text-base font-semibold text-[var(--foreground)]">
-            多市場累積年化報酬率走勢圖（XIRR %）
-          </h2>
-          <p id="irrChartDesc" class="text-xs text-[var(--muted-foreground)]">
-            依各年度實際買進日期計算資金加權年化報酬率（XIRR），並可一鍵查看美國基準利率（^IRX）27 年歷史變化。
-          </p>
-        </div>
-        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs shrink-0 self-start sm:self-auto" id="irrModeGroup">
-          <button type="button" data-irrmode="xirr" class="irr-mode-btn px-2.5 py-1 rounded-md font-medium cursor-pointer transition">年化報酬 (XIRR)</button>
-          <button type="button" data-irrmode="total" class="irr-mode-btn px-2.5 py-1 rounded-md font-medium cursor-pointer transition">累積總報酬</button>
-          <button type="button" data-irrmode="usrate" class="irr-mode-btn px-2.5 py-1 rounded-md font-medium cursor-pointer transition">美國基準利率</button>
-        </div>
-      </div>
-
-      <div id="irrLegend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)]"></div>
-
-      <div class="relative w-full" id="irrChartWrap">
-        <canvas id="irrCanvas" class="chart-canvas" style="height: 290px;"></canvas>
-        <div id="irrTooltip" class="tooltip-card hidden absolute z-20 rounded-xl border border-[var(--border)] bg-[var(--card)]/95 shadow-lg p-3 text-xs min-w-[250px] max-w-[320px]"></div>
-      </div>
-    </section>
-
-    <!-- Chart 3: Cross-Market + Deposit Summary Bar Chart & Table -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <section class="panel panel-stack">
+      <div class="panel-head">
         <div>
-          <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">
-            四大股市 vs 美國基準利率存款總覽對比
-          </h2>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            一目了然比較各市場「每年低點」、「每年高點」與「美國利率存款」之最終報酬；點擊任一列可快速開關該標的。
-          </p>
+          <h2 id="mainChartTitle">多市場累積資產成長同圖對比（含美國利率存款）</h2>
+          <p class="subtext">右側直接標註各標的終值，滑鼠懸停可同時間點比對所有已開啟市場與美國定存利息；點擊事件標籤可鎖定歷史節點。</p>
         </div>
-        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs shrink-0 self-start sm:self-auto" id="compareMetricGroup">
-          <button type="button" data-cmetric="xirr" class="cmp-btn px-2.5 py-1 rounded-md font-medium cursor-pointer transition">年化報酬率 (XIRR)</button>
-          <button type="button" data-cmetric="final" class="cmp-btn px-2.5 py-1 rounded-md font-medium cursor-pointer transition">期末總資產</button>
+        <div class="seg-group" id="mainChartModeGroup">
+          <button type="button" data-chart="portfolio" class="seg-btn main-mode-btn">資產成長同圖</button>
+          <button type="button" data-chart="index" class="seg-btn main-mode-btn">大盤相對走勢</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-        <div class="lg:col-span-6 relative">
+      <div id="mainChartLegend" class="legend-row"></div>
+
+      <div class="chart-wrap" id="mainChartWrap">
+        <canvas id="mainCanvas" class="chart-canvas" style="height: 390px;"></canvas>
+        <div id="mainTooltip" class="tooltip-card hidden"></div>
+      </div>
+    </section>
+
+    <!-- Chart 2: Synchronized Annualized Return (XIRR) / US Rate -->
+    <section class="panel panel-stack">
+      <div class="panel-head">
+        <div>
+          <h2 id="irrChartTitle">多市場累積年化報酬率走勢圖（XIRR %）</h2>
+          <p class="subtext">依各年度實際買進日期計算資金加權年化報酬率（XIRR），並可切換查看美國基準利率（^IRX）27 年歷史變化。</p>
+        </div>
+        <div class="seg-group" id="irrModeGroup">
+          <button type="button" data-irrmode="xirr" class="seg-btn irr-mode-btn">年化報酬 (XIRR)</button>
+          <button type="button" data-irrmode="total" class="seg-btn irr-mode-btn">累積總報酬</button>
+          <button type="button" data-irrmode="usrate" class="seg-btn irr-mode-btn">美國基準利率</button>
+        </div>
+      </div>
+
+      <div id="irrLegend" class="legend-row"></div>
+
+      <div class="chart-wrap" id="irrChartWrap">
+        <canvas id="irrCanvas" class="chart-canvas" style="height: 295px;"></canvas>
+        <div id="irrTooltip" class="tooltip-card hidden"></div>
+      </div>
+    </section>
+
+    <!-- Chart 3: Cross-Market + Deposit Summary -->
+    <section class="panel panel-stack">
+      <div class="panel-head">
+        <div>
+          <h2>四大股市 vs 美國基準利率存款總覽對比</h2>
+          <p class="subtext">比較各市場「每年低點」、「每年高點」與「美國利率存款」之最終報酬；點擊任一柱狀或表格列可快速增減該標的。</p>
+        </div>
+        <div class="seg-group" id="compareMetricGroup">
+          <button type="button" data-cmetric="xirr" class="seg-btn cmp-btn">年化報酬率 (XIRR)</button>
+          <button type="button" data-cmetric="final" class="seg-btn cmp-btn">期末總資產</button>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="chart-wrap">
           <canvas id="compareCanvas" class="chart-canvas" style="height: 265px;"></canvas>
         </div>
-        <div class="lg:col-span-6 overflow-x-auto">
-          <table class="w-full text-xs border-collapse">
+        <div class="table-scroll">
+          <table>
             <thead>
-              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-right">
-                <th class="py-2 pr-2 text-left font-medium">標的（點擊增減）</th>
-                <th class="py-2 px-2 font-medium">低點資產 / XIRR</th>
-                <th class="py-2 px-2 font-medium">高點資產 / XIRR</th>
-                <th class="py-2 pl-2 font-medium">淨獲利 / 利息</th>
+              <tr>
+                <th class="left">標的（點擊增減）</th>
+                <th>低點資產 / XIRR</th>
+                <th>高點資產 / XIRR</th>
+                <th>淨獲利 / 利息</th>
               </tr>
             </thead>
-            <tbody id="compareTableBody" class="divide-y divide-[var(--border)]"></tbody>
+            <tbody id="compareTableBody"></tbody>
           </table>
-          <p class="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">
+          <p class="footnote">
             註：各市場均以原幣價格指數（未含股息再投入）計算相同本金單位；美國利率存款以美國 3 個月期國庫券殖利率（^IRX）每月複利計息，滬深 300 自 2005/04 正式發布起算。
           </p>
         </div>
@@ -279,41 +662,32 @@
     </section>
 
     <!-- Major Financial Events Explorer -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <section class="panel panel-stack">
+      <div class="panel-head">
         <div>
-          <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">
-            1999–2026 重大金融事件時間軸（點擊鎖定圖表位置）
-          </h2>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            點擊任意重大事件卡片，上方兩張圖表將同步標示該日期，並列出當下所有市場資產與美國利率水準。
-          </p>
+          <h2>1999–2026 重大金融事件時間軸（點擊鎖定圖表位置）</h2>
+          <p class="subtext">點擊任意重大事件卡片，上方兩張圖表將同步標示該日期，並列出當下所有市場資產與美國利率水準。</p>
         </div>
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs" id="eventCatFilters">
-          <button type="button" data-cat="all" class="cat-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium cursor-pointer whitespace-nowrap">全部</button>
-          <button type="button" data-cat="crisis" class="cat-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium cursor-pointer whitespace-nowrap">金融危機</button>
-          <button type="button" data-cat="geopolitics" class="cat-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium cursor-pointer whitespace-nowrap">地緣 / 天災</button>
-          <button type="button" data-cat="policy" class="cat-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium cursor-pointer whitespace-nowrap">政策轉折</button>
-          <button type="button" data-cat="boom" class="cat-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium cursor-pointer whitespace-nowrap">結構行情</button>
+        <div class="cat-filter-row" id="eventCatFilters">
+          <button type="button" data-cat="all" class="cat-btn">全部</button>
+          <button type="button" data-cat="crisis" class="cat-btn">金融危機</button>
+          <button type="button" data-cat="geopolitics" class="cat-btn">地緣 / 天災</button>
+          <button type="button" data-cat="policy" class="cat-btn">政策轉折</button>
+          <button type="button" data-cat="boom" class="cat-btn">結構行情</button>
         </div>
       </div>
-      <div id="eventTimelineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      <div id="eventTimelineGrid" class="event-grid"></div>
     </section>
 
-    <!-- Yearly Detail Ledger (Multi-Market Comparison OR Single Market Deep Dive) -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <!-- Yearly Detail Ledger -->
+    <section class="panel panel-stack">
+      <div class="panel-head">
         <div>
-          <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">
-            逐年資產、存款利息與高低買點明細表
-          </h2>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            可切換檢視「多市場＋美國存款年度總表」或任一單一市場的「精確年度高低點進場日期與點位」。
-          </p>
+          <h2>逐年資產、存款利息與高低買點明細表</h2>
+          <p class="subtext">可切換檢視「多市場＋美國存款年度總表」或任一單一市場的「精確年度高低點進場日期與點位」。</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="ledgerViewSelect"
-            class="px-2.5 py-1 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer focus:outline-none">
+        <div class="table-controls">
+          <select id="ledgerViewSelect" class="select-field">
             <option value="MULTI">多市場＋美國存款年度總表</option>
             <option value="TW">台股 TAIEX 逐年高低點明細</option>
             <option value="US">美股 S&amp;P 500 逐年高低點明細</option>
@@ -322,30 +696,22 @@
             <option value="JP">日本日經 225 逐年高低點明細</option>
             <option value="US_DEPOSIT">美國基準利率存款逐年利息表</option>
           </select>
-          <input id="tableSearch" type="text" placeholder="搜尋年份或事件..."
-            class="px-2.5 py-1 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] w-36 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
-          <button id="btnToggleTable" type="button"
-            class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--foreground)] hover:opacity-80 cursor-pointer">
-            展開全部年份
-          </button>
+          <input id="tableSearch" type="text" placeholder="搜尋年份或事件..." class="input-field search-field" />
+          <button id="btnToggleTable" type="button" class="btn">展開全部年份</button>
         </div>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs border-collapse min-w-[780px]">
+      <div class="table-scroll">
+        <table class="ledger-table">
           <thead id="ledgerHead"></thead>
-          <tbody id="ledgerBody" class="divide-y divide-[var(--border)]"></tbody>
+          <tbody id="ledgerBody"></tbody>
         </table>
       </div>
     </section>
 
-    <footer class="text-xs text-[var(--muted-foreground)] flex flex-col sm:flex-row justify-between gap-2 pt-1 pb-4">
-      <div>
-        資料來源：Yahoo Finance (`^TWII`, `^GSPC`, `000001.SS`, `^N225`, `^IRX`) 與滬深 300 歷史日收盤資料 (`000300.SS`)，結算日 2026-01-30。
-      </div>
-      <div>
-        原幣價格指數與美國 3 個月國庫券無風險利率（^IRX）實證回測，未含現金股息、稅費與匯率波動，僅供研究參考。
-      </div>
+    <footer>
+      <div>資料來源：Yahoo Finance (`^TWII`, `^GSPC`, `000001.SS`, `^N225`, `^IRX`) 與滬深 300 歷史日收盤資料 (`000300.SS`)，結算日 2026-01-30。</div>
+      <div>100% 離線零依賴單檔版；原幣價格指數與美國 3M 國庫券無風險利率實證回測，未含現金股息、稅費與匯率波動。</div>
     </footer>
 
   </div>
@@ -386,7 +752,6 @@ const STOCK_KEYS = ['TW', 'US', 'CN_SSE', 'JP', 'CN_CSI300'];
 
 const RAW_COMPACT = {"TW":{"startYM":"1999-01","startDate":"1999-01-05","endDate":"2026-01-30","endPrice":32063.75,"m":[5984.0,6318.52,6881.72,7371.17,7316.57,8467.37,7413.11,8157.73,7598.79,7706.67,7720.87,8448.84,9744.89,9435.94,9854.95,8824.36,8939.52,8265.09,8114.92,7616.98,6432.36,5544.18,5256.93,4743.94,5936.2,5674.69,5797.92,5381.67,5048.86,4883.43,4352.98,4509.44,3636.94,3903.49,4441.12,5551.24,5872.14,5696.11,6167.47,6065.73,5675.65,5153.71,4940.38,4764.94,4191.81,4579.14,4646.69,4452.45,5015.16,4432.46,4321.22,4148.07,4555.9,4872.15,5318.34,5650.83,5611.41,6045.12,5771.77,5890.69,6375.38,6750.54,6522.19,6117.81,5977.84,5839.44,5420.57,5765.54,5845.69,5705.93,5844.76,6139.69,5994.23,6207.83,6005.88,5818.07,6011.56,6241.94,6311.98,6033.47,6118.61,5764.3,6203.47,6548.34,6532.18,6561.63,6613.97,7171.77,6846.95,6704.41,6454.58,6611.77,6883.05,7021.32,7567.72,7823.72,7699.64,7901.96,7884.41,7875.42,8144.95,8883.21,9287.25,8982.16,9411.95,9711.37,8586.4,8506.28,7521.13,8412.76,8572.59,8919.92,8619.08,7523.54,7024.06,7046.11,5719.28,4870.66,4460.49,4591.22,4247.97,4557.15,5210.84,5992.57,6890.44,6432.16,7077.71,6825.95,7509.17,7340.08,7582.21,8188.11,7640.44,7436.1,7920.06,8004.25,7373.98,7329.37,7760.63,7616.28,8237.78,8287.09,8372.48,8972.5,9145.35,8599.65,8683.3,9007.87,8988.84,8652.59,8644.18,7741.36,7225.38,7587.69,6904.12,7072.08,7517.08,8121.44,7933.0,7501.72,7301.5,7296.28,7270.49,7397.06,7715.16,7166.05,7580.17,7699.5,7850.02,7897.98,7918.61,8093.66,8254.8,8062.21,8107.94,8021.89,8173.87,8450.06,8406.83,8611.51,8462.57,8639.58,8849.28,8791.44,9075.91,9393.07,9315.85,9436.27,8966.92,8974.76,9187.15,9307.26,9361.91,9622.1,9586.44,9820.05,9701.07,9323.02,8665.34,8174.92,8181.24,8554.31,8320.61,8338.06,8080.6,8411.16,8744.83,8377.9,8535.59,8666.58,8984.41,9068.85,9166.85,9290.12,9240.71,9253.5,9447.95,9750.47,9811.52,9872.0,10040.72,10395.07,10427.33,10585.78,10329.94,10793.8,10560.44,10642.86,11103.79,10815.47,10906.22,10657.88,10874.96,10836.91,11057.51,11063.94,11006.34,9802.13,9888.03,9727.41,9932.26,10389.17,10641.04,10967.73,10498.49,10730.83,10823.81,10618.05,10829.68,11358.71,11489.57,11997.14,11495.1,11292.17,9708.06,10992.14,10942.16,11621.24,12664.8,12591.45,12515.61,12546.34,13722.89,14732.53,15138.31,15953.8,16431.13,17566.66,17068.43,17755.46,17247.41,17490.29,16934.77,16987.41,17427.76,18218.84,17674.4,17652.18,17693.47,16592.18,16807.77,14825.73,15000.07,15095.44,13424.58,12949.75,14879.55,14137.69,15265.2,15503.79,15868.06,15579.18,16578.96,16915.54,17145.43,16634.51,16353.74,16001.27,17433.85,17930.81,17889.56,18966.77,20294.45,20396.6,21174.22,23032.25,22199.35,22268.09,22224.54,22820.43,22262.5,23035.1,23525.41,23053.18,20695.9,20235.03,21347.3,22256.02,23542.52,24233.1,25820.54,28233.35,27626.48,28963.6,32063.75],"a":[[1999,"1999-06-22",8608.91,"1999-02-05",5474.79,"1999-01-05",6152.43,"1999-12-28",8448.84],[2000,"2000-02-17",10202.2,"2000-12-27",4614.63,"2000-01-04",8756.55,"2000-12-29",4743.94],[2001,"2001-02-15",6104.24,"2001-10-03",3446.26,"2001-01-02",4935.28,"2001-12-31",5551.24],[2002,"2002-04-22",6462.3,"2002-10-11",3850.04,"2002-01-02",5600.05,"2002-12-31",4452.45],[2003,"2003-11-05",6142.32,"2003-04-28",4139.5,"2003-01-02",4524.87,"2003-12-31",5890.69],[2004,"2004-03-04",7034.1,"2004-08-04",5316.87,"2004-01-02",6041.56,"2004-12-31",6139.69],[2005,"2005-12-29",6575.53,"2005-10-28",5632.97,"2005-01-03",6143.12,"2005-12-30",6548.34],[2006,"2006-12-29",7823.72,"2006-07-17",6257.8,"2006-01-02",6462.06,"2006-12-29",7823.72],[2007,"2007-10-29",9809.88,"2007-03-05",7344.56,"2007-01-02",7920.8,"2007-12-31",8506.28],[2008,"2008-05-19",9295.2,"2008-11-20",4089.93,"2008-01-02",8323.05,"2008-12-31",4591.22],[2009,"2009-12-31",8188.11,"2009-01-20",4242.61,"2009-01-05",4698.31,"2009-12-31",8188.11],[2010,"2010-12-31",8972.5,"2010-06-09",7071.67,"2010-01-04",8207.85,"2010-12-31",8972.5],[2011,"2011-01-28",9145.35,"2011-12-19",6633.33,"2011-01-03",9025.3,"2011-12-30",7072.08],[2012,"2012-03-02",8144.04,"2012-06-04",6894.66,"2012-01-03",7053.38,"2012-12-28",7699.5],[2013,"2013-12-30",8623.43,"2013-01-17",7616.64,"2013-01-02",7779.22,"2013-12-31",8611.51],[2014,"2014-07-15",9569.17,"2014-02-05",8264.48,"2014-01-02",8612.54,"2014-12-31",9307.26],[2015,"2015-04-27",9973.12,"2015-08-24",7410.34,"2015-01-05",9274.11,"2015-12-31",8338.06],[2016,"2016-12-09",9392.68,"2016-01-21",7664.01,"2016-01-04",8114.26,"2016-12-30",9253.5],[2017,"2017-11-23",10854.57,"2017-01-03",9272.88,"2017-01-03",9272.88,"2017-12-29",10642.86],[2018,"2018-01-23",11253.11,"2018-12-26",9478.99,"2018-01-02",10710.73,"2018-12-28",9727.41],[2019,"2019-12-18",12122.45,"2019-01-04",9382.51,"2019-01-02",9554.14,"2019-12-31",11997.14],[2020,"2020-12-31",14732.53,"2020-03-19",8681.34,"2020-01-02",12100.48,"2020-12-31",14732.53],[2021,"2021-12-29",18248.28,"2021-01-04",14902.03,"2021-01-04",14902.03,"2021-12-30",18218.84],[2022,"2022-01-04",18526.35,"2022-10-25",12666.12,"2022-01-03",18270.51,"2022-12-30",14137.69],[2023,"2023-12-29",17930.81,"2023-01-04",14199.13,"2023-01-03",14224.12,"2023-12-29",17930.81],[2024,"2024-07-11",24390.03,"2024-01-17",17161.79,"2024-01-02",17853.76,"2024-12-31",23035.1],[2025,"2025-12-31",28963.6,"2025-04-09",17391.76,"2025-01-02",22832.06,"2025-12-31",28963.6],[2026,"2026-01-28",32803.82,"2026-01-02",29349.81,"2026-01-02",29349.81,"2026-01-30",32063.75]]},"US":{"startYM":"1999-01","startDate":"1999-01-04","endDate":"2026-01-30","endPrice":6939.03,"m":[1279.64,1238.33,1286.37,1335.18,1301.84,1372.71,1328.72,1320.41,1282.71,1362.93,1388.91,1469.25,1394.46,1366.42,1498.58,1452.43,1420.6,1454.6,1430.83,1517.68,1436.51,1429.4,1314.95,1320.28,1366.01,1239.94,1160.33,1249.46,1255.82,1224.38,1211.23,1133.58,1040.94,1059.78,1139.45,1148.08,1130.2,1106.73,1147.39,1076.92,1067.14,989.82,911.62,916.07,815.28,885.76,936.31,879.82,855.7,841.15,848.18,916.92,963.59,974.5,990.31,1008.01,995.97,1050.71,1058.2,1111.92,1131.13,1144.94,1126.21,1107.3,1120.68,1140.84,1101.72,1104.24,1114.58,1130.2,1173.82,1211.92,1181.27,1203.6,1180.59,1156.85,1191.5,1191.33,1234.18,1220.33,1228.81,1207.01,1249.48,1248.29,1280.08,1280.66,1294.87,1310.61,1270.09,1270.2,1276.66,1303.82,1335.85,1377.94,1400.63,1418.3,1438.24,1406.82,1420.86,1482.37,1530.62,1503.35,1455.27,1473.99,1526.75,1549.38,1481.14,1468.36,1378.55,1330.63,1322.7,1385.59,1400.38,1280.0,1267.38,1282.83,1166.36,968.75,896.24,903.25,825.88,735.09,797.87,872.81,919.14,919.32,987.48,1020.62,1057.08,1036.19,1095.63,1115.1,1073.87,1104.49,1169.43,1186.69,1089.41,1030.71,1101.6,1049.33,1141.2,1183.26,1180.55,1257.64,1286.12,1327.22,1325.83,1363.61,1345.2,1320.64,1292.28,1218.89,1131.42,1253.3,1246.96,1257.6,1312.41,1365.68,1408.47,1397.91,1310.33,1362.16,1379.32,1406.58,1440.67,1412.16,1416.18,1426.19,1498.11,1514.68,1569.19,1597.57,1630.74,1606.28,1685.73,1632.97,1681.55,1756.54,1805.81,1848.36,1782.59,1859.45,1872.34,1883.95,1923.57,1960.23,1930.67,2003.37,1972.29,2018.05,2067.56,2058.9,1994.99,2104.5,2067.89,2085.51,2107.39,2063.11,2103.84,1972.18,1920.03,2079.36,2080.41,2043.94,1940.24,1932.23,2059.74,2065.3,2096.95,2098.86,2173.6,2170.95,2168.27,2126.15,2198.81,2238.83,2278.87,2363.64,2362.72,2384.2,2411.8,2423.41,2470.3,2471.65,2519.36,2575.26,2647.58,2673.61,2823.81,2713.83,2640.87,2648.05,2705.27,2718.37,2816.29,2901.52,2913.98,2711.74,2760.17,2506.85,2704.1,2784.49,2834.4,2945.83,2752.06,2941.76,2980.38,2926.46,2976.74,3037.56,3140.98,3230.78,3225.52,2954.22,2584.59,2912.43,3044.31,3100.29,3271.12,3500.31,3363.0,3269.96,3621.63,3756.07,3714.24,3811.15,3972.89,4181.17,4204.11,4297.5,4395.26,4522.68,4307.54,4605.38,4567.0,4766.18,4515.55,4373.94,4530.41,4131.93,4132.15,3785.38,4130.29,3955.0,3585.62,3871.98,4080.11,3839.5,4076.6,3970.15,4109.31,4169.48,4179.83,4450.38,4588.96,4507.66,4288.05,4193.8,4567.8,4769.83,4845.65,5096.27,5254.35,5035.69,5277.51,5460.48,5522.3,5648.4,5762.48,5705.45,6032.38,5881.63,6040.53,5954.5,5611.85,5569.06,5911.69,6204.95,6339.39,6460.26,6688.46,6840.2,6849.09,6845.5,6939.03],"a":[[1999,"1999-12-31",1469.25,"1999-01-14",1212.19,"1999-01-04",1228.1,"1999-12-31",1469.25],[2000,"2000-03-24",1527.46,"2000-12-20",1264.74,"2000-01-03",1455.22,"2000-12-29",1320.28],[2001,"2001-01-30",1373.73,"2001-09-21",965.8,"2001-01-02",1283.27,"2001-12-31",1148.08],[2002,"2002-01-04",1172.51,"2002-10-09",776.76,"2002-01-02",1154.67,"2002-12-31",879.82],[2003,"2003-12-31",1111.92,"2003-03-11",800.73,"2003-01-02",909.03,"2003-12-31",1111.92],[2004,"2004-12-30",1213.55,"2004-08-12",1063.23,"2004-01-02",1108.48,"2004-12-31",1211.92],[2005,"2005-12-14",1272.74,"2005-04-20",1137.5,"2005-01-03",1202.08,"2005-12-30",1248.29],[2006,"2006-12-15",1427.09,"2006-06-13",1223.69,"2006-01-03",1268.8,"2006-12-29",1418.3],[2007,"2007-10-09",1565.15,"2007-03-05",1374.12,"2007-01-03",1416.6,"2007-12-31",1468.36],[2008,"2008-01-02",1447.16,"2008-11-20",752.44,"2008-01-02",1447.16,"2008-12-31",903.25],[2009,"2009-12-28",1127.78,"2009-03-09",676.53,"2009-01-02",931.8,"2009-12-31",1115.1],[2010,"2010-12-29",1259.78,"2010-07-02",1022.58,"2010-01-04",1132.99,"2010-12-31",1257.64],[2011,"2011-04-29",1363.61,"2011-10-03",1099.23,"2011-01-03",1271.87,"2011-12-30",1257.6],[2012,"2012-09-14",1465.77,"2012-01-03",1277.06,"2012-01-03",1277.06,"2012-12-31",1426.19],[2013,"2013-12-31",1848.36,"2013-01-08",1457.15,"2013-01-02",1462.42,"2013-12-31",1848.36],[2014,"2014-12-29",2090.57,"2014-02-03",1741.89,"2014-01-02",1831.98,"2014-12-31",2058.9],[2015,"2015-05-21",2130.82,"2015-08-25",1867.61,"2015-01-02",2058.2,"2015-12-31",2043.94],[2016,"2016-12-13",2271.72,"2016-02-11",1829.08,"2016-01-04",2012.66,"2016-12-30",2238.83],[2017,"2017-12-18",2690.16,"2017-01-03",2257.83,"2017-01-03",2257.83,"2017-12-29",2673.61],[2018,"2018-09-20",2930.75,"2018-12-24",2351.1,"2018-01-02",2695.81,"2018-12-31",2506.85],[2019,"2019-12-27",3240.02,"2019-01-03",2447.89,"2019-01-02",2510.03,"2019-12-31",3230.78],[2020,"2020-12-31",3756.07,"2020-03-23",2237.4,"2020-01-02",3257.85,"2020-12-31",3756.07],[2021,"2021-12-29",4793.06,"2021-01-04",3700.65,"2021-01-04",3700.65,"2021-12-31",4766.18],[2022,"2022-01-03",4796.56,"2022-10-12",3577.03,"2022-01-03",4796.56,"2022-12-30",3839.5],[2023,"2023-12-28",4783.35,"2023-01-05",3808.1,"2023-01-03",3824.14,"2023-12-29",4769.83],[2024,"2024-12-06",6090.27,"2024-01-04",4688.68,"2024-01-02",4742.83,"2024-12-31",5881.63],[2025,"2025-12-24",6932.05,"2025-04-08",4982.77,"2025-01-02",5868.55,"2025-12-31",6845.5],[2026,"2026-01-27",6978.6,"2026-01-20",6796.86,"2026-01-02",6858.47,"2026-01-30",6939.03]]},"CN_SSE":{"startYM":"1999-01","startDate":"1999-01-04","endDate":"2026-01-30","endPrice":4117.95,"m":[1134.67,1090.09,1158.05,1120.93,1279.33,1689.43,1601.46,1627.12,1570.7,1504.56,1434.97,1366.58,1535.0,1714.58,1800.22,1836.32,1894.55,1928.11,2023.54,2021.2,1910.16,1961.29,2070.61,2073.48,2065.61,1959.18,2112.77,2119.18,2214.26,2218.03,1920.32,1834.14,1764.87,1689.17,1747.99,1645.97,1491.67,1524.7,1603.91,1667.75,1515.73,1732.76,1651.59,1666.62,1581.62,1507.5,1434.18,1357.65,1499.81,1511.93,1510.58,1521.44,1576.26,1486.02,1476.74,1421.98,1367.16,1348.3,1397.22,1497.04,1590.73,1675.07,1741.62,1595.59,1555.91,1399.16,1386.2,1342.06,1396.7,1320.54,1340.77,1266.5,1191.82,1306.0,1181.24,1159.15,1060.74,1080.94,1083.03,1162.8,1155.61,1092.82,1099.26,1161.06,1258.05,1299.03,1298.3,1440.22,1641.3,1672.21,1612.73,1658.64,1752.42,1837.99,2099.29,2675.47,2786.33,2881.07,3183.98,3841.27,4109.65,3820.7,4471.03,5218.83,5552.3,5954.77,4871.78,5261.56,4383.39,4348.54,3472.71,3693.11,3433.35,2736.1,2775.72,2397.37,2293.78,1728.79,1871.16,1820.81,1990.66,2082.85,2373.21,2477.57,2632.93,2959.36,3412.06,2667.75,2779.43,2995.85,3195.3,3277.14,2989.29,3051.94,3109.1,2870.61,2592.15,2398.37,2637.5,2638.8,2655.66,2978.83,2820.18,2808.08,2790.69,2905.05,2928.11,2911.51,2743.47,2762.08,2701.73,2567.34,2359.22,2468.25,2333.41,2199.42,2292.61,2428.49,2262.79,2396.32,2372.23,2225.43,2103.64,2047.52,2086.17,2068.88,1980.12,2269.13,2385.42,2365.59,2236.62,2177.91,2300.59,1979.21,1993.8,2098.38,2174.67,2141.61,2220.5,2115.98,2033.08,2056.3,2033.31,2026.36,2039.21,2048.33,2201.56,2217.2,2363.87,2420.18,2682.92,3234.68,3210.36,3310.3,3747.9,4441.65,4611.74,4277.22,3663.73,3205.99,3052.78,3382.56,3445.41,3539.18,2737.6,2687.98,3003.92,2938.32,2916.62,2929.61,2979.34,3085.49,3004.7,3100.49,3250.03,3103.64,3159.17,3241.73,3222.51,3154.66,3117.18,3192.43,3273.03,3360.81,3348.94,3393.34,3317.19,3307.17,3480.83,3259.41,3168.9,3082.23,3095.47,2847.42,2876.4,2725.25,2821.35,2602.78,2588.19,2493.9,2584.57,2940.95,3090.76,3086.4,2898.7,2978.88,2932.51,2886.24,2905.19,2929.06,2871.98,3050.12,2976.53,2880.3,2750.3,2860.08,2852.35,2984.67,3310.01,3395.68,3218.05,3224.53,3391.76,3473.07,3483.07,3509.08,3441.91,3446.86,3615.48,3591.2,3397.36,3543.94,3568.17,3547.34,3563.89,3639.78,3361.44,3462.31,3252.2,3047.06,3186.43,3398.62,3253.24,3202.14,3024.39,2893.48,3151.34,3089.26,3255.67,3279.61,3272.86,3323.27,3204.56,3202.06,3291.04,3119.88,3110.48,3018.77,3029.67,2974.94,2788.55,3015.17,3041.17,3104.82,3086.81,2967.4,2938.75,2842.21,3336.5,3279.82,3326.46,3351.76,3250.6,3320.9,3335.75,3279.03,3347.49,3444.43,3573.21,3857.93,3882.78,3954.79,3888.6,3968.84,4117.95],"a":[[1999,"1999-06-29",1739.2,"1999-05-18",1059.87,"1999-01-04",1125.82,"1999-12-30",1366.58],[2000,"2000-11-23",2119.44,"2000-01-04",1406.37,"2000-01-04",1406.37,"2000-12-29",2073.48],[2001,"2001-06-13",2242.42,"2001-10-22",1520.67,"2001-01-02",2103.47,"2001-12-31",1645.97],[2002,"2002-07-08",1732.93,"2002-12-31",1357.65,"2002-01-04",1611.39,"2002-12-31",1357.65],[2003,"2003-04-15",1631.47,"2003-11-18",1316.56,"2003-01-02",1320.63,"2003-12-31",1497.04],[2004,"2004-04-06",1777.52,"2004-09-13",1260.32,"2004-01-02",1517.19,"2004-12-31",1266.5],[2005,"2005-03-08",1318.27,"2005-07-11",1011.5,"2005-01-04",1242.77,"2005-12-30",1161.06],[2006,"2006-12-29",2675.47,"2006-01-04",1180.96,"2006-01-04",1180.96,"2006-12-29",2675.47],[2007,"2007-10-16",6092.06,"2007-02-05",2612.54,"2007-01-04",2715.72,"2007-12-28",5261.56],[2008,"2008-01-14",5497.9,"2008-11-04",1706.7,"2008-01-02",5272.81,"2008-12-31",1820.81],[2009,"2009-08-04",3471.44,"2009-01-13",1863.37,"2009-01-05",1880.72,"2009-12-31",3277.14],[2010,"2010-01-05",3282.18,"2010-07-05",2363.95,"2010-01-04",3243.76,"2010-12-31",2808.08],[2011,"2011-04-18",3057.33,"2011-12-27",2166.21,"2011-01-04",2852.65,"2011-12-30",2199.42],[2012,"2012-03-02",2460.69,"2012-12-03",1959.77,"2012-01-04",2169.39,"2012-12-31",2269.13],[2013,"2013-02-06",2434.48,"2013-06-27",1950.01,"2013-01-04",2276.99,"2013-12-31",2115.98],[2014,"2014-12-31",3234.68,"2014-01-20",1991.25,"2014-01-02",2109.39,"2014-12-31",3234.68],[2015,"2015-06-12",5166.35,"2015-08-26",2927.29,"2015-01-05",3350.52,"2015-12-31",3539.18],[2016,"2016-01-06",3361.84,"2016-01-28",2655.66,"2016-01-04",3296.26,"2016-12-30",3103.64],[2017,"2017-11-13",3447.84,"2017-05-10",3052.78,"2017-01-03",3135.92,"2017-12-29",3307.17],[2018,"2018-01-24",3559.47,"2018-12-27",2483.09,"2018-01-02",3348.33,"2018-12-28",2493.9],[2019,"2019-04-19",3270.8,"2019-01-03",2464.36,"2019-01-02",2465.29,"2019-12-31",3050.12],[2020,"2020-12-31",3473.07,"2020-03-23",2660.17,"2020-01-02",3085.2,"2020-12-31",3473.07],[2021,"2021-09-13",3715.37,"2021-03-10",3357.74,"2021-01-04",3502.96,"2021-12-31",3639.78],[2022,"2022-01-04",3632.33,"2022-04-26",2886.43,"2022-01-04",3632.33,"2022-12-30",3089.26],[2023,"2023-05-08",3395.0,"2023-12-26",2898.88,"2023-01-03",3116.51,"2023-12-29",2974.94],[2024,"2024-10-08",3489.77,"2024-02-05",2702.19,"2024-01-02",2962.28,"2024-12-31",3351.76],[2025,"2025-11-13",4029.5,"2025-04-07",3096.58,"2025-01-02",3262.56,"2025-12-31",3968.84],[2026,"2026-01-12",4165.29,"2026-01-05",4023.42,"2026-01-05",4023.42,"2026-01-30",4117.95]]},"CN_CSI300":{"startYM":"2005-04","startDate":"2005-04-08","endDate":"2026-01-30","endPrice":4706.34,"m":[932.4,855.95,878.69,888.16,927.92,917.39,876.28,873.83,923.45,1009.6,1053.01,1061.09,1172.35,1365.45,1393.96,1294.33,1338.69,1403.27,1464.47,1714.36,2041.05,2385.33,2544.57,2781.78,3558.71,3927.95,3764.08,4460.56,5296.81,5580.81,5688.54,4737.41,5338.27,4620.4,4674.55,3790.53,3959.12,3611.33,2791.82,2805.21,2391.64,2243.66,1663.66,1829.92,1817.72,2032.68,2140.49,2507.79,2622.93,2759.71,3166.47,3734.62,2830.27,3004.8,3280.37,3511.67,3575.68,3204.16,3281.67,3345.61,3067.36,2773.26,2563.07,2868.85,2903.19,2935.57,3379.98,3136.99,3128.26,3076.51,3239.56,3223.29,3192.72,3001.56,3044.09,2972.08,2846.78,2581.35,2695.31,2521.52,2345.74,2464.26,2634.14,2454.9,2626.16,2632.04,2461.61,2332.92,2204.87,2293.11,2254.82,2139.66,2522.95,2686.88,2673.33,2495.08,2447.31,2606.43,2200.64,2193.02,2313.91,2409.04,2373.72,2438.94,2330.03,2202.45,2178.97,2146.3,2158.66,2156.46,2165.12,2350.25,2338.29,2450.99,2508.32,2808.82,3533.71,3434.39,3572.84,4051.2,4749.89,4840.83,4473.0,3816.7,3366.54,3202.95,3534.08,3566.41,3731.0,2946.09,2877.47,3218.09,3156.75,3169.56,3153.92,3203.93,3327.79,3253.28,3336.28,3538.0,3310.08,3387.96,3452.81,3456.05,3439.75,3492.88,3666.8,3737.87,3822.09,3836.5,4006.72,4006.1,4030.85,4275.9,4023.64,3898.5,3756.88,3802.38,3510.98,3517.66,3334.5,3438.86,3153.82,3172.69,3010.65,3201.63,3669.37,3872.34,3913.21,3629.79,3825.59,3835.36,3799.59,3814.53,3886.75,3828.67,4096.58,4003.9,3940.05,3686.16,3912.58,3867.02,4163.96,4695.05,4816.22,4587.4,4695.33,4960.25,5211.29,5351.96,5336.76,5048.36,5123.49,5331.57,5224.04,4811.17,4805.61,4866.38,4908.77,4832.03,4940.37,4563.77,4581.65,4222.6,4016.24,4091.52,4485.01,4170.1,4078.84,3804.89,3508.7,3853.04,3871.63,4156.86,4069.46,4050.93,4029.09,3798.54,3842.45,4014.63,3765.27,3689.52,3572.51,3496.2,3431.11,3215.35,3516.08,3537.48,3604.39,3579.92,3461.66,3442.08,3321.43,4017.85,3891.04,3916.58,3934.91,3817.08,3890.05,3887.31,3770.57,3840.23,3936.08,4075.59,4496.76,4640.69,4640.67,4526.66,4629.94,4706.34],"a":[[2005,"2005-04-08",1003.45,"2005-06-03",818.03,"2005-04-08",1003.45,"2005-12-30",923.45],[2006,"2006-12-29",2041.05,"2006-01-04",941.43,"2006-01-04",941.43,"2006-12-29",2041.05],[2007,"2007-10-16",5877.2,"2007-01-04",2067.09,"2007-01-04",2067.09,"2007-12-28",5338.27],[2008,"2008-01-14",5731.76,"2008-11-04",1627.76,"2008-01-02",5385.1,"2008-12-31",1817.72],[2009,"2009-08-03",3787.03,"2009-01-13",1876.19,"2009-01-05",1882.96,"2009-12-31",3575.68],[2010,"2010-01-05",3564.04,"2010-07-05",2512.65,"2010-01-04",3535.23,"2010-12-31",3128.26],[2011,"2011-04-13",3372.03,"2011-12-27",2305.03,"2011-01-04",3189.68,"2011-12-30",2345.74],[2012,"2012-05-07",2717.78,"2012-12-03",2108.85,"2012-01-04",2298.75,"2012-12-31",2522.95],[2013,"2013-02-06",2775.84,"2013-06-27",2160.74,"2013-01-04",2524.41,"2013-12-31",2330.03],[2014,"2014-12-31",3533.71,"2014-03-20",2086.97,"2014-01-02",2321.98,"2014-12-31",3533.71],[2015,"2015-06-08",5353.75,"2015-08-26",3025.69,"2015-01-05",3641.54,"2015-12-31",3731.0],[2016,"2016-12-01",3565.04,"2016-01-28",2853.76,"2016-01-04",3470.41,"2016-12-30",3310.08],[2017,"2017-11-22",4227.57,"2017-01-12",3317.62,"2017-01-03",3342.23,"2017-12-29",4030.85],[2018,"2018-01-24",4389.89,"2018-12-27",2990.51,"2018-01-02",4087.4,"2018-12-28",3010.65],[2019,"2019-04-19",4120.61,"2019-01-03",2964.84,"2019-01-02",2969.54,"2019-12-31",4096.58],[2020,"2020-12-31",5211.29,"2020-03-23",3530.31,"2020-01-02",4152.24,"2020-12-31",5211.29],[2021,"2021-02-10",5807.72,"2021-07-27",4751.31,"2021-01-04",5267.72,"2021-12-31",4940.37],[2022,"2022-01-04",4917.77,"2022-10-31",3508.7,"2022-01-04",4917.77,"2022-12-30",3871.63],[2023,"2023-01-30",4201.35,"2023-12-20",3297.5,"2023-01-03",3887.9,"2023-12-29",3431.11],[2024,"2024-10-08",4256.1,"2024-09-13",3159.25,"2024-01-02",3386.35,"2024-12-31",3934.91],[2025,"2025-10-29",4747.84,"2025-04-07",3589.44,"2025-01-02",3820.4,"2025-12-31",4629.94],[2026,"2026-01-06",4790.69,"2026-01-23",4702.5,"2026-01-05",4717.75,"2026-01-30",4706.34]]},"JP":{"startYM":"1999-01","startDate":"1999-01-04","endDate":"2026-01-30","endPrice":53322.85,"m":[14499.25,14367.54,15836.59,16701.53,16111.65,17529.74,17861.86,17436.56,17605.46,17942.08,18558.23,18934.34,19539.7,19959.52,20337.32,17973.7,16332.45,17411.05,15727.49,16861.26,15747.26,14539.6,14648.51,13785.69,13843.55,12883.54,12999.7,13934.32,13262.14,12969.05,11860.77,10713.51,9774.68,10366.34,10697.44,10542.62,9997.8,10587.83,11024.94,11492.54,11763.7,10621.84,9877.94,9619.3,9383.29,8640.48,9215.56,8578.95,8339.94,8363.04,7972.71,7831.42,8424.51,9083.11,9563.21,10343.55,10219.05,10559.59,10100.57,10676.64,10783.61,11041.92,11715.39,11761.79,11236.37,11858.87,11325.78,11081.79,10823.57,10771.42,10899.25,11488.76,11387.59,11740.6,11668.95,11008.9,11276.59,11584.01,11899.6,12413.6,13574.3,13606.5,14872.15,16111.43,16649.82,16205.43,17059.66,16906.23,15467.33,15505.18,15456.81,16140.76,16127.58,16399.39,16274.33,17225.83,17383.42,17604.12,17287.65,17400.41,17875.75,18138.36,17248.89,16569.09,16785.69,16737.63,15680.67,15307.78,13592.47,13603.02,12525.54,13849.99,14338.54,13481.38,13376.81,13072.87,11259.86,8576.98,8512.27,8859.56,7994.05,7568.42,8109.53,8828.26,9522.5,9958.44,10356.83,10492.53,10133.23,10034.74,9345.55,10546.44,10198.04,10126.03,11089.94,11057.4,9768.7,9382.64,9537.3,8824.06,9369.35,9202.45,9937.04,10228.92,10237.92,10624.09,9755.1,9849.74,9693.73,9816.09,9833.03,8955.2,8700.29,8988.39,8434.61,8455.35,8802.51,9723.24,10083.56,9520.89,8542.73,9006.78,8695.06,8839.91,8870.16,8928.29,9446.01,10395.18,11138.66,11559.36,12397.91,13860.86,13774.54,13677.32,13668.32,13388.86,14455.8,14327.94,15661.87,16291.31,14914.53,14841.07,14827.83,14304.11,14632.38,15162.1,15620.77,15424.59,16173.52,16413.76,17459.85,17450.77,17674.39,18797.94,19206.99,19520.01,20563.15,20235.73,20585.24,18890.48,17388.15,19083.1,19747.47,19033.71,17518.3,16026.76,16758.67,16666.05,17234.98,15575.92,16569.27,16887.4,16449.84,17425.02,18308.48,19114.37,19041.34,19118.99,18909.26,19196.74,19650.57,20033.43,19925.18,19646.24,20356.28,22011.61,22724.96,22764.94,23098.29,22068.24,21454.3,22467.87,22201.82,22304.51,22553.72,22865.15,24120.04,21920.46,22351.06,20014.77,20773.49,21385.16,21205.81,22258.73,20601.19,21275.92,21521.53,20704.37,21755.84,22927.04,23293.91,23656.62,23205.18,21142.96,18917.01,20193.69,21877.89,22288.14,21710.0,23139.76,23185.12,22977.13,26433.62,27444.17,27663.39,28966.01,29178.8,28812.63,28860.08,28791.53,27283.59,28089.54,29452.66,28892.69,27821.76,28791.71,27001.98,26526.82,27821.43,26847.9,27279.8,26393.04,27801.64,28091.53,25937.21,27587.46,27968.99,26094.5,27327.11,27445.56,28041.48,28856.44,30887.88,33189.04,33172.22,32619.34,31857.62,30858.85,33486.89,33464.17,36286.71,39166.19,40369.44,38405.66,38487.9,39583.08,39101.82,38647.75,37919.55,39081.25,38208.03,39894.54,39572.49,37155.5,35617.56,36045.38,37965.1,40487.39,41069.82,42718.47,44932.63,52411.34,50253.91,50339.48,53322.85],"a":[[1999,"1999-12-30",18934.34,"1999-01-05",13232.74,"1999-01-04",13415.89,"1999-12-30",18934.34],[2000,"2000-04-12",20833.21,"2000-12-21",13423.21,"2000-01-04",19002.86,"2000-12-29",13785.69],[2001,"2001-05-07",14529.41,"2001-09-17",9504.41,"2001-01-04",13691.49,"2001-12-28",10542.62],[2002,"2002-05-23",11979.85,"2002-11-14",8303.39,"2002-01-04",10871.49,"2002-12-30",8578.95],[2003,"2003-10-20",11161.71,"2003-04-28",7607.88,"2003-01-06",8713.33,"2003-12-30",10676.64],[2004,"2004-04-26",12163.89,"2004-02-10",10365.4,"2004-01-05",10825.17,"2004-12-30",11488.76],[2005,"2005-12-29",16344.2,"2005-05-17",10825.39,"2005-01-04",11517.75,"2005-12-30",16111.43],[2006,"2006-04-07",17563.37,"2006-06-13",14218.6,"2006-01-04",16361.54,"2006-12-29",17225.83],[2007,"2007-07-09",18261.98,"2007-11-21",14837.66,"2007-01-04",17353.67,"2007-12-28",15307.78],[2008,"2008-01-04",14691.41,"2008-10-27",7162.9,"2008-01-04",14691.41,"2008-12-30",8859.56],[2009,"2009-08-26",10639.71,"2009-03-10",7054.98,"2009-01-05",9043.12,"2009-12-30",10546.44],[2010,"2010-04-05",11339.3,"2010-08-31",8824.06,"2010-01-04",10654.79,"2010-12-30",10228.92],[2011,"2011-02-21",10857.53,"2011-11-25",8160.01,"2011-01-04",10398.1,"2011-12-30",8455.35],[2012,"2012-12-28",10395.18,"2012-06-04",8295.63,"2012-01-04",8560.11,"2012-12-28",10395.18],[2013,"2013-12-30",16291.31,"2013-01-23",10486.99,"2013-01-04",10688.11,"2013-12-30",16291.31],[2014,"2014-12-08",17935.64,"2014-04-14",13910.16,"2014-01-06",15908.88,"2014-12-30",17450.77],[2015,"2015-06-24",20868.03,"2015-01-14",16795.96,"2015-01-05",17408.71,"2015-12-30",19033.71],[2016,"2016-12-20",19494.53,"2016-06-24",14952.02,"2016-01-04",18450.98,"2016-12-30",19114.37],[2017,"2017-12-25",22939.18,"2017-04-14",18335.63,"2017-01-04",19594.16,"2017-12-29",22764.94],[2018,"2018-10-02",24270.62,"2018-12-25",19155.74,"2018-01-04",23506.33,"2018-12-28",20014.77],[2019,"2019-12-17",24066.12,"2019-01-04",19561.96,"2019-01-04",19561.96,"2019-12-30",23656.62],[2020,"2020-12-29",27568.15,"2020-03-19",16552.83,"2020-01-06",23204.86,"2020-12-30",27444.17],[2021,"2021-09-14",30670.1,"2021-08-20",27013.25,"2021-01-04",27258.38,"2021-12-30",28791.71],[2022,"2022-01-05",29332.16,"2022-03-09",24717.53,"2022-01-04",29301.79,"2022-12-30",26094.5],[2023,"2023-07-03",33753.33,"2023-01-04",25716.86,"2023-01-04",25716.86,"2023-12-29",33464.17],[2024,"2024-07-11",42224.02,"2024-08-05",31458.42,"2024-01-04",33288.29,"2024-12-30",39894.54],[2025,"2025-10-31",52411.34,"2025-04-07",31136.58,"2025-01-06",39307.05,"2025-12-30",50339.48],[2026,"2026-01-14",54341.23,"2026-01-08",51117.26,"2026-01-05",51832.8,"2026-01-30",53322.85]]}};
 
-// US 3-Month Treasury Bill Yield (^IRX, monthly annualized %, 1999-01 .. 2026-01, 325 months)
 const US_RATE_MONTHLY = [4.36,4.55,4.36,4.43,4.51,4.67,4.62,4.85,4.71,4.96,5.15,5.17,5.53,5.64,5.72,5.65,5.49,5.7,6.02,6.11,6.03,6.15,6.01,5.73,4.84,4.72,4.18,3.83,3.54,3.56,3.44,3.28,2.3,2.01,1.73,1.67,1.72,1.72,1.74,1.73,1.71,1.66,1.66,1.64,1.53,1.42,1.2,1.18,1.15,1.17,1.09,1.1,1.09,0.84,0.93,0.96,0.93,0.93,0.91,0.91,0.9,0.93,0.92,0.95,1.05,1.3,1.41,1.57,1.67,1.87,2.18,2.18,2.42,2.69,2.72,2.84,2.88,3.06,3.33,3.43,3.47,3.81,3.86,3.98,4.37,4.51,4.51,4.65,4.72,4.86,4.93,4.91,4.76,4.94,4.89,4.89,4.97,4.99,4.89,4.72,4.59,4.67,4.81,3.99,3.7,3.82,3.07,3.14,1.87,1.78,1.27,1.34,1.85,1.71,1.63,1.69,0.9,0.44,0.02,0.12,0.22,0.25,0.2,0.12,0.13,0.18,0.17,0.13,0.12,0.05,0.05,0.05,0.07,0.12,0.15,0.16,0.15,0.17,0.14,0.14,0.16,0.11,0.16,0.12,0.14,0.14,0.09,0.04,0.04,0.01,0.09,0.01,0.01,0.0,0.01,0.0,0.05,0.08,0.06,0.09,0.06,0.08,0.1,0.09,0.09,0.1,0.08,0.04,0.06,0.1,0.06,0.05,0.03,0.03,0.03,0.02,0.0,0.03,0.05,0.06,0.01,0.04,0.03,0.02,0.03,0.02,0.02,0.02,0.01,0.0,0.0,0.04,0.0,0.01,0.03,0.0,0.0,0.01,0.06,0.0,0.0,0.07,0.17,0.15,0.3,0.31,0.19,0.19,0.28,0.25,0.24,0.32,0.26,0.29,0.47,0.48,0.5,0.52,0.74,0.78,0.95,0.99,1.05,0.98,1.03,1.12,1.24,1.36,1.43,1.62,1.67,1.76,1.87,1.88,1.99,2.06,2.15,2.28,2.31,2.3,2.34,2.38,2.33,2.37,2.29,2.04,2.03,1.93,1.77,1.5,1.54,1.5,1.51,1.23,0.03,0.09,0.13,0.14,0.08,0.09,0.09,0.08,0.08,0.06,0.05,0.04,0.01,0.0,0.01,0.04,0.04,0.04,0.03,0.05,0.05,0.03,0.17,0.29,0.49,0.81,1.03,1.6,2.3,2.86,3.18,3.97,4.25,4.26,4.57,4.71,4.59,4.92,5.25,5.15,5.25,5.3,5.3,5.32,5.24,5.18,5.19,5.22,5.2,5.24,5.24,5.21,5.14,4.97,4.5,4.43,4.37,4.21,4.19,4.19,4.19,4.19,4.23,4.19,4.24,4.04,3.85,3.72,3.7,3.55,3.57];
 
 // ============================================================
@@ -444,15 +809,15 @@ const state = {
   amount: 10000,
   startYear: 1999,
   include2026: false,
-  stratMode: 'both',       // 'both' | 'lo' | 'hi' | 'fi'
-  eventMode: 'key',        // 'key' | 'all' | 'off'
-  scaleMode: 'linear',     // 'linear' | 'log'
-  mainChartMode: 'portfolio', // 'portfolio' | 'index'
-  irrMode: 'xirr',         // 'xirr' | 'total' | 'usrate'
-  compareMetric: 'xirr',   // 'xirr' | 'final'
+  stratMode: 'both',
+  eventMode: 'key',
+  scaleMode: 'linear',
+  mainChartMode: 'portfolio',
+  irrMode: 'xirr',
+  compareMetric: 'xirr',
   eventCat: 'all',
   pinnedEventId: null,
-  hoverIdx: null,          // index into master monthly dates [0 .. N-1]
+  hoverIdx: null,
   ledgerView: 'MULTI',
   showAllRows: false,
   tableQuery: ''
@@ -469,7 +834,6 @@ function monthEndDateStr(y, m) {
   return `${String(y).padStart(4,'0')}-${String(m).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`;
 }
 
-// Build master 325-month axis: 1999-01 .. 2026-01
 const MASTER_MONTHS = (() => {
   const list = [];
   let y = 1999, m = 1;
@@ -477,8 +841,7 @@ const MASTER_MONTHS = (() => {
     const ym = `${String(y).padStart(4,'0')}-${String(m).padStart(2,'0')}`;
     const d = monthEndDateStr(y, m);
     list.push({ i, y, m, ym, d, t: parseDayMs(d), usRate: US_RATE_MONTHLY[i] });
-    m++;
-    if (m > 12) { m = 1; y++; }
+    m++; if (m > 12) { m = 1; y++; }
   }
   return list;
 })();
@@ -488,7 +851,6 @@ function solveXIRR(cashflows) {
   const t0 = cashflows[0].t;
   const tEnd = cashflows[cashflows.length - 1].t;
   if ((tEnd - t0) / 86400000 < 180) return null;
-
   const yrs = cashflows.map(cf => (cf.t - t0) / (365.25 * 86400000));
   const amts = cashflows.map(cf => cf.a);
   const npv = (r) => {
@@ -504,8 +866,7 @@ function solveXIRR(cashflows) {
     const mid = (lo + hi) * 0.5;
     const fMid = npv(mid);
     if (Math.abs(fMid) < 1e-5 || (hi - lo) < 1e-7) return mid;
-    if (fLo * fMid <= 0) { hi = mid; fHi = fMid; }
-    else { lo = mid; fLo = fMid; }
+    if (fLo * fMid <= 0) { hi = mid; fHi = fMid; } else { lo = mid; fLo = fMid; }
   }
   return (lo + hi) * 0.5;
 }
@@ -520,7 +881,6 @@ function computeStockMonthly(marketKey, amount, reqStartYear, include2026) {
   const cacheKey = `${marketKey}|${amount}|${effStartYear}|${maxInvestYear}`;
   if (btCache.has(cacheKey)) return btCache.get(cacheKey);
 
-  // Map YYYY-MM -> close price
   const [sy, sm] = raw.startYM.split('-').map(Number);
   const priceByYM = new Map();
   let cy = sy, cm = sm;
@@ -530,11 +890,8 @@ function computeStockMonthly(marketKey, amount, reqStartYear, include2026) {
   }
 
   const annualAll = raw.a.filter(r => r[0] >= effStartYear).map(r => ({
-    year: r[0],
-    hiDate: r[1], hiPrice: r[2],
-    loDate: r[3], loPrice: r[4],
-    fiDate: r[5], fiPrice: r[6],
-    laDate: r[7], laPrice: r[8]
+    year: r[0], hiDate: r[1], hiPrice: r[2], loDate: r[3], loPrice: r[4],
+    fiDate: r[5], fiPrice: r[6], laDate: r[7], laPrice: r[8]
   }));
   const investYears = annualAll.filter(a => a.year <= maxInvestYear);
 
@@ -544,11 +901,9 @@ function computeStockMonthly(marketKey, amount, reqStartYear, include2026) {
     fi: investYears.map(a => ({ d: a.fiDate, t: parseDayMs(a.fiDate), p: a.fiPrice })).sort((a,b) => a.t - b.t)
   };
 
-  let pHi = 0, pLo = 0, pFi = 0;
-  let shHi = 0, shLo = 0, shFi = 0;
+  let pHi = 0, pLo = 0, pFi = 0, shHi = 0, shLo = 0, shFi = 0;
   let costHi = 0, costLo = 0, costFi = 0;
   const cfHi = [], cfLo = [], cfFi = [];
-
   const pointsByMonthIdx = new Array(MASTER_MONTHS.length).fill(null);
   const yearEndSnap = new Map();
   let basePrice = null;
@@ -560,21 +915,16 @@ function computeStockMonthly(marketKey, amount, reqStartYear, include2026) {
     if (basePrice === null) basePrice = price;
 
     while (pHi < stratEvents.hi.length && stratEvents.hi[pHi].t <= mm.t) {
-      const ev = stratEvents.hi[pHi++];
-      shHi += amount / ev.p; costHi += amount; cfHi.push({ t: ev.t, a: -amount });
+      const ev = stratEvents.hi[pHi++]; shHi += amount / ev.p; costHi += amount; cfHi.push({ t: ev.t, a: -amount });
     }
     while (pLo < stratEvents.lo.length && stratEvents.lo[pLo].t <= mm.t) {
-      const ev = stratEvents.lo[pLo++];
-      shLo += amount / ev.p; costLo += amount; cfLo.push({ t: ev.t, a: -amount });
+      const ev = stratEvents.lo[pLo++]; shLo += amount / ev.p; costLo += amount; cfLo.push({ t: ev.t, a: -amount });
     }
     while (pFi < stratEvents.fi.length && stratEvents.fi[pFi].t <= mm.t) {
-      const ev = stratEvents.fi[pFi++];
-      shFi += amount / ev.p; costFi += amount; cfFi.push({ t: ev.t, a: -amount });
+      const ev = stratEvents.fi[pFi++]; shFi += amount / ev.p; costFi += amount; cfFi.push({ t: ev.t, a: -amount });
     }
 
-    const valHi = shHi * price;
-    const valLo = shLo * price;
-    const valFi = shFi * price;
+    const valHi = shHi * price, valLo = shLo * price, valFi = shFi * price;
     const refCost = Math.max(costFi, costLo, costHi);
 
     let xirrHi = null, xirrLo = null, xirrFi = null;
@@ -585,10 +935,8 @@ function computeStockMonthly(marketKey, amount, reqStartYear, include2026) {
     }
 
     const rec = {
-      d: mm.d, ym: mm.ym, t: mm.t, price,
-      normIdx: (price / basePrice) * 100,
-      valHi, valLo, valFi,
-      costHi, costLo, costFi, refCost,
+      d: mm.d, ym: mm.ym, t: mm.t, price, normIdx: (price / basePrice) * 100,
+      valHi, valLo, valFi, costHi, costLo, costFi, refCost,
       retHi: costHi > 0 ? (valHi / costHi - 1) * 100 : null,
       retLo: costLo > 0 ? (valLo / costLo - 1) * 100 : null,
       retFi: costFi > 0 ? (valFi / costFi - 1) * 100 : null,
@@ -603,8 +951,7 @@ function computeStockMonthly(marketKey, amount, reqStartYear, include2026) {
   const last = pointsByMonthIdx[MASTER_MONTHS.length - 1];
   const totalCost = investYears.length * amount;
   const summary = {
-    key: marketKey, type: 'stock',
-    effStartYear, maxInvestYear, yearsCount: investYears.length,
+    key: marketKey, type: 'stock', effStartYear, maxInvestYear, yearsCount: investYears.length,
     endDate: raw.endDate, endPrice: raw.endPrice, totalCost,
     hi: { finalVal: last.valHi, profit: last.valHi - totalCost, totalRet: (last.valHi / totalCost - 1) * 100, multiple: last.valHi / totalCost, xirr: last.xirrHi },
     lo: { finalVal: last.valLo, profit: last.valLo - totalCost, totalRet: (last.valLo / totalCost - 1) * 100, multiple: last.valLo / totalCost, xirr: last.xirrLo },
@@ -614,13 +961,9 @@ function computeStockMonthly(marketKey, amount, reqStartYear, include2026) {
   const ledger = investYears.map((a, idx) => {
     const snap = yearEndSnap.get(a.year);
     return {
-      ...a,
-      amp: ((a.hiPrice - a.loPrice) / a.loPrice) * 100,
-      cumCost: (idx + 1) * amount,
-      endValHi: snap ? snap.valHi : 0,
-      endValLo: snap ? snap.valLo : 0,
-      endXirrHi: snap ? snap.xirrHi : null,
-      endXirrLo: snap ? snap.xirrLo : null
+      ...a, amp: ((a.hiPrice - a.loPrice) / a.loPrice) * 100, cumCost: (idx + 1) * amount,
+      endValHi: snap ? snap.valHi : 0, endValLo: snap ? snap.valLo : 0,
+      endXirrHi: snap ? snap.xirrHi : null, endXirrLo: snap ? snap.xirrLo : null
     };
   });
 
@@ -639,24 +982,18 @@ function computeUsDepositMonthly(amount, reqStartYear, include2026) {
   const cfs = [];
   const pointsByMonthIdx = new Array(MASTER_MONTHS.length).fill(null);
   const yearEndSnap = new Map();
-  let rateSum = 0, rateCnt = 0;
-
-  let yrRateSum = 0, yrRateCnt = 0, yrIntStart = 0;
+  let rateSum = 0, rateCnt = 0, yrRateSum = 0, yrRateCnt = 0, yrIntStart = 0;
   const ledger = [];
 
   for (const mm of MASTER_MONTHS) {
     if (mm.y < effStartYear) continue;
     const r = mm.usRate;
     rateSum += r; rateCnt++;
-    if (mm.m === 1) {
-      yrRateSum = 0; yrRateCnt = 0; yrIntStart = bal - cost;
-    }
+    if (mm.m === 1) { yrRateSum = 0; yrRateCnt = 0; yrIntStart = bal - cost; }
     yrRateSum += r; yrRateCnt++;
 
     if (mm.m === 1 && mm.y <= maxInvestYear) {
-      bal += amount;
-      cost += amount;
-      cfs.push({ t: parseDayMs(`${mm.y}-01-02`), a: -amount });
+      bal += amount; cost += amount; cfs.push({ t: parseDayMs(`${mm.y}-01-02`), a: -amount });
     }
     const monthlyFactor = 1 + (r / 100) / 12;
     bal *= monthlyFactor;
@@ -668,14 +1005,9 @@ function computeUsDepositMonthly(amount, reqStartYear, include2026) {
     }
 
     const rec = {
-      d: mm.d, ym: mm.ym, t: mm.t,
-      usRate: r,
-      normIdx: cashIndex,
-      val: bal,
-      valLo: bal, valHi: bal, valFi: bal,
-      cost, refCost: cost,
-      interest: bal - cost,
-      ret: cost > 0 ? (bal / cost - 1) * 100 : 0,
+      d: mm.d, ym: mm.ym, t: mm.t, usRate: r, normIdx: cashIndex,
+      val: bal, valLo: bal, valHi: bal, valFi: bal, cost, refCost: cost,
+      interest: bal - cost, ret: cost > 0 ? (bal / cost - 1) * 100 : 0,
       xirr: xirr !== null ? xirr * 100 : null
     };
     pointsByMonthIdx[mm.i] = rec;
@@ -684,13 +1016,9 @@ function computeUsDepositMonthly(amount, reqStartYear, include2026) {
       yearEndSnap.set(mm.y, rec);
       if (mm.y <= maxInvestYear) {
         ledger.push({
-          year: mm.y,
-          avgRate: yrRateSum / yrRateCnt,
-          cumCost: cost,
-          yearInterest: (bal - cost) - yrIntStart,
-          cumInterest: bal - cost,
-          endVal: bal,
-          endXirr: rec.xirr
+          year: mm.y, avgRate: yrRateSum / yrRateCnt, cumCost: cost,
+          yearInterest: (bal - cost) - yrIntStart, cumInterest: bal - cost,
+          endVal: bal, endXirr: rec.xirr
         });
       }
     }
@@ -700,18 +1028,11 @@ function computeUsDepositMonthly(amount, reqStartYear, include2026) {
   const yearsCount = maxInvestYear - effStartYear + 1;
   const totalCost = yearsCount * amount;
   const summary = {
-    key: 'US_DEPOSIT', type: 'deposit',
-    effStartYear, maxInvestYear, yearsCount,
-    endDate: '2026-01-30',
-    avgRate: rateSum / Math.max(1, rateCnt),
-    totalCost,
-    finalVal: last.val,
-    interest: last.val - totalCost,
-    totalRet: (last.val / totalCost - 1) * 100,
-    multiple: last.val / totalCost,
-    xirr: last.xirr
+    key: 'US_DEPOSIT', type: 'deposit', effStartYear, maxInvestYear, yearsCount,
+    endDate: '2026-01-30', avgRate: rateSum / Math.max(1, rateCnt), totalCost,
+    finalVal: last.val, interest: last.val - totalCost,
+    totalRet: (last.val / totalCost - 1) * 100, multiple: last.val / totalCost, xirr: last.xirr
   };
-
   const res = { summary, points: pointsByMonthIdx, ledger, yearEndSnap };
   btCache.set(cacheKey, res);
   return res;
@@ -719,15 +1040,13 @@ function computeUsDepositMonthly(amount, reqStartYear, include2026) {
 
 function getAllComputed() {
   const out = {};
-  for (const k of STOCK_KEYS) {
-    out[k] = computeStockMonthly(k, state.amount, state.startYear, state.include2026);
-  }
+  for (const k of STOCK_KEYS) out[k] = computeStockMonthly(k, state.amount, state.startYear, state.include2026);
   out.US_DEPOSIT = computeUsDepositMonthly(state.amount, state.startYear, state.include2026);
   return out;
 }
 
 // ============================================================
-// 4. FORMATTING & THEME HELPERS
+// 4. FORMATTING, NICE ROUND SCALES & THEME HELPERS
 // ============================================================
 function fmtNum(val) {
   if (val === null || val === undefined || isNaN(val)) return '—';
@@ -737,10 +1056,11 @@ function fmtNum(val) {
 
 function fmtCompactAxis(val) {
   const abs = Math.abs(val);
-  if (abs >= 1e8) return (val / 1e8).toFixed(1) + '億';
+  if (abs === 0) return '0';
+  if (abs >= 1e8) return (val / 1e8).toFixed(1).replace(/\.0$/, '') + '億';
   if (abs >= 1e4) {
     const w = val / 1e4;
-    return (Math.abs(w) >= 100 ? Math.round(w) : w.toFixed(w % 1 === 0 ? 0 : 1)) + '萬';
+    return (Math.abs(w) >= 100 ? Math.round(w) : Number(w.toFixed(1))) + '萬';
   }
   return Math.round(val).toLocaleString('en-US');
 }
@@ -749,6 +1069,21 @@ function fmtPct(val, showPlus = true) {
   if (val === null || val === undefined || isNaN(val)) return '—';
   const sign = showPlus && val > 0 ? '+' : '';
   return `${sign}${val.toFixed(2)}%`;
+}
+
+// Principle #4: Clean round human-readable linear ticks (e.g. 0, 30萬, 60萬, 90萬, 120萬, 150萬)
+function niceLinearTicks(minVal, maxVal, targetCount = 5) {
+  const span = Math.max(1, maxVal - minVal);
+  const rawStep = span / targetCount;
+  const pow = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / pow;
+  const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 3 ? 3 : norm <= 5 ? 5 : 10;
+  const step = niceNorm * pow;
+  const yMin = minVal === 0 ? 0 : Math.floor(minVal / step) * step;
+  const yMax = Math.ceil((maxVal * 1.03) / step) * step;
+  const ticks = [];
+  for (let v = yMin; v <= yMax + step * 1e-4; v += step) ticks.push(Math.abs(v) < 1e-6 ? 0 : v);
+  return { yMin, yMax, step, ticks };
 }
 
 function getThemePalette() {
@@ -781,24 +1116,16 @@ function seriesColor(key, pal) {
 
 function hexAlpha(hex, alpha) {
   const c = hex.replace('#', '');
-  const r = parseInt(c.slice(0, 2), 16);
-  const g = parseInt(c.slice(2, 4), 16);
-  const b = parseInt(c.slice(4, 6), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
+  return `rgba(${parseInt(c.slice(0,2),16)},${parseInt(c.slice(2,4),16)},${parseInt(c.slice(4,6),16)},${alpha})`;
 }
 
 function getVisibleEvents(startYear) {
   if (state.eventMode === 'off') return [];
   const minDate = `${startYear}-01-01`;
-  return FINANCIAL_EVENTS.filter(ev => {
-    if (ev.date < minDate) return false;
-    if (state.eventMode === 'all') return true;
-    return ev.key || ev.id === state.pinnedEventId;
-  });
+  return FINANCIAL_EVENTS.filter(ev => ev.date >= minDate && (state.eventMode === 'all' || ev.key || ev.id === state.pinnedEventId));
 }
 
 function getSliceRange() {
-  // Earliest start year among selected series, clamped by user startYear
   const active = Array.from(state.activeKeys);
   const hasPre2005 = active.some(k => k !== 'CN_CSI300');
   const effMinYear = hasPre2005 ? state.startYear : Math.max(2005, state.startYear);
@@ -810,17 +1137,14 @@ function findClosestMonthIdx(targetMs, startIdx, endIdx) {
   let lo = startIdx, hi = endIdx;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (MASTER_MONTHS[mid].t < targetMs) lo = mid + 1;
-    else hi = mid;
+    if (MASTER_MONTHS[mid].t < targetMs) lo = mid + 1; else hi = mid;
   }
-  if (lo > startIdx && Math.abs(MASTER_MONTHS[lo - 1].t - targetMs) < Math.abs(MASTER_MONTHS[lo].t - targetMs)) {
-    return lo - 1;
-  }
+  if (lo > startIdx && Math.abs(MASTER_MONTHS[lo - 1].t - targetMs) < Math.abs(MASTER_MONTHS[lo].t - targetMs)) return lo - 1;
   return lo;
 }
 
 // ============================================================
-// 5. CANVAS RENDERERS (MULTI-MARKET OVERLAY + US DEPOSIT)
+// 5. CANVAS RENDERERS + COLLISION-FREE DIRECT END LABELS
 // ============================================================
 let mainGeom = null;
 let irrGeom = null;
@@ -855,6 +1179,54 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+// Principle #3: Direct End-of-Line Labels with vertical collision relaxation
+function drawDirectEndLabels(ctx, items, xEnd, pad, plotH, pal) {
+  if (!items.length) return;
+  const minGap = 15;
+  const topBound = pad.top + 8;
+  const botBound = pad.top + plotH - 6;
+  const sorted = items.slice().sort((a, b) => a.y - b.y).map(it => ({ ...it, py: Math.max(topBound, Math.min(botBound, it.y)) }));
+
+  // Forward push-down pass
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i].py - sorted[i - 1].py < minGap) sorted[i].py = sorted[i - 1].py + minGap;
+  }
+  // Clamp bottom & backward push-up pass
+  if (sorted[sorted.length - 1].py > botBound) {
+    sorted[sorted.length - 1].py = botBound;
+    for (let i = sorted.length - 2; i >= 0; i--) {
+      if (sorted[i + 1].py - sorted[i].py < minGap) sorted[i].py = sorted[i + 1].py - minGap;
+    }
+  }
+  // Final top clamp
+  for (const it of sorted) it.py = Math.max(topBound, Math.min(botBound, it.py));
+
+  ctx.save();
+  ctx.font = '600 11.5px ui-monospace, SFMono-Regular, Menlo, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (const it of sorted) {
+    // Leader line connecting exact curve end to relaxed label
+    ctx.beginPath();
+    ctx.strokeStyle = hexAlpha(it.color, 0.55);
+    ctx.lineWidth = 1;
+    ctx.moveTo(xEnd + 2, it.y);
+    ctx.lineTo(xEnd + 9, it.py);
+    ctx.stroke();
+
+    // Terminal dot
+    ctx.beginPath();
+    ctx.arc(xEnd, it.y, 2.8, 0, Math.PI * 2);
+    ctx.fillStyle = it.color;
+    ctx.fill();
+
+    // Label text
+    ctx.fillStyle = it.color;
+    ctx.fillText(it.text, xEnd + 12, it.py);
+  }
+  ctx.restore();
+}
+
 function drawEventAnnotations(ctx, events, xOfTime, pad, plotW, plotH, pal, showLabels, pinnedId) {
   if (!events.length) return [];
   ctx.save();
@@ -863,10 +1235,8 @@ function drawEventAnnotations(ctx, events, xOfTime, pad, plotW, plotH, pal, show
   const hitZones = [];
 
   for (const ev of events) {
-    const tMs = parseDayMs(ev.date);
-    const x = xOfTime(tMs);
+    const x = xOfTime(parseDayMs(ev.date));
     if (x < pad.left - 2 || x > pad.left + plotW + 2) continue;
-
     const isPinned = ev.id === pinnedId;
     const catCol = CAT_LABELS[ev.cat]?.color || pal.muted;
 
@@ -927,7 +1297,6 @@ function drawXAxisTicks(ctx, tMin, tMax, xOfTime, pad, plotW, plotH, pal) {
   ctx.fillStyle = pal.muted;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-
   const startY = new Date(tMin).getUTCFullYear();
   const endY = new Date(tMax).getUTCFullYear();
   const span = endY - startY;
@@ -954,9 +1323,14 @@ function renderMainChart(allData) {
   const pal = getThemePalette();
   const { startIdx, endIdx, effMinYear } = getSliceRange();
   const events = getVisibleEvents(effMinYear);
-  const hasEvBar = events.length > 0;
+  const showEndLabels = w >= 560;
 
-  const pad = { top: hasEvBar ? 52 : 18, right: 16, bottom: 30, left: w < 460 ? 54 : 66 };
+  const pad = {
+    top: events.length ? 52 : 18,
+    right: showEndLabels ? 108 : 16,
+    bottom: 30,
+    left: w < 460 ? 54 : 64
+  };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
 
@@ -970,7 +1344,6 @@ function renderMainChart(allData) {
   const singleStockIndex = isIndexMode && activeStocks.length === 1 && !showDeposit;
   const isLog = state.scaleMode === 'log';
 
-  // Determine Y bounds
   let minV = Infinity, maxV = -Infinity;
   const consider = (v) => {
     if (v !== null && v !== undefined && isFinite(v) && v > 0) {
@@ -985,10 +1358,7 @@ function renderMainChart(allData) {
         const pt = allData[k].points[i];
         if (pt) consider(singleStockIndex ? pt.price : pt.normIdx);
       }
-      if (showDeposit) {
-        const pt = allData.US_DEPOSIT.points[i];
-        if (pt) consider(pt.normIdx);
-      }
+      if (showDeposit && allData.US_DEPOSIT.points[i]) consider(allData.US_DEPOSIT.points[i].normIdx);
     } else {
       const refPt = allData.US_DEPOSIT.points[i];
       if (refPt) consider(refPt.refCost);
@@ -1005,10 +1375,18 @@ function renderMainChart(allData) {
   }
   if (!isFinite(minV)) { minV = 0; maxV = 100; }
 
-  const yMin = isLog
-    ? Math.max(isIndexMode ? 10 : state.amount * 0.5, minV * 0.85)
-    : (isIndexMode ? Math.max(0, minV * 0.9) : 0);
-  const yMax = maxV * 1.07;
+  let yMin, yMax, yTicks;
+  if (isLog) {
+    yMin = Math.max(isIndexMode ? 10 : state.amount * 0.5, minV * 0.85);
+    yMax = maxV * 1.07;
+    yTicks = [];
+    for (let i = 0; i <= 5; i++) {
+      yTicks.push(Math.pow(10, Math.log10(yMin) + (Math.log10(yMax) - Math.log10(yMin)) * (i / 5)));
+    }
+  } else {
+    const nice = niceLinearTicks(isIndexMode ? Math.max(0, minV * 0.88) : 0, maxV, 5);
+    yMin = nice.yMin; yMax = nice.yMax; yTicks = nice.ticks;
+  }
 
   const yOfVal = (v) => {
     if (isLog) {
@@ -1018,17 +1396,13 @@ function renderMainChart(allData) {
     return pad.top + plotH - ((v - yMin) / Math.max(1e-6, yMax - yMin)) * plotH;
   };
 
-  // Horizontal gridlines & Y ticks
+  // Grid & clean round Y labels
   ctx.save();
   ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillStyle = pal.muted;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  const ticks = 5;
-  for (let i = 0; i <= ticks; i++) {
-    const val = isLog
-      ? Math.pow(10, Math.log10(yMin) + (Math.log10(yMax) - Math.log10(yMin)) * (i / ticks))
-      : yMin + (yMax - yMin) * (i / ticks);
+  for (const val of yTicks) {
     const y = yOfVal(val);
     ctx.beginPath();
     ctx.strokeStyle = pal.gridLine;
@@ -1036,7 +1410,6 @@ function renderMainChart(allData) {
     ctx.moveTo(pad.left, y);
     ctx.lineTo(pad.left + plotW, y);
     ctx.stroke();
-
     const lbl = isIndexMode
       ? (singleStockIndex ? Math.round(val).toLocaleString('en-US') : Math.round(val))
       : fmtCompactAxis(val);
@@ -1044,7 +1417,6 @@ function renderMainChart(allData) {
   }
   ctx.restore();
 
-  // Event guidelines & badges
   const eventHitZones = drawEventAnnotations(ctx, events, xOfTime, pad, plotW, plotH, pal, true, state.pinnedEventId);
 
   const drawCurve = (points, getter, color, width, dash = []) => {
@@ -1053,87 +1425,75 @@ function renderMainChart(allData) {
     if (dash.length) ctx.setLineDash(dash);
     let started = false;
     for (let i = startIdx; i <= endIdx; i++) {
-      const pt = points[i];
-      if (!pt) continue;
-      const v = getter(pt);
-      if (v === null || v === undefined || !isFinite(v)) continue;
+      const pt = points[i]; if (!pt) continue;
+      const v = getter(pt); if (v === null || v === undefined || !isFinite(v)) continue;
       const x = xOfTime(pt.t), y = yOfVal(v);
-      if (!started) { ctx.moveTo(x, y); started = true; }
-      else ctx.lineTo(x, y);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
   };
 
+  const endLabels = [];
+  const xEnd = xOfTime(tMax);
+
   if (isIndexMode) {
-    // 100 baseline when normalized multi-market
     if (!singleStockIndex && yMin <= 100 && yMax >= 100) {
       const y100 = yOfVal(100);
-      ctx.save();
-      ctx.beginPath();
-      ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = pal.muted;
-      ctx.lineWidth = 1;
-      ctx.moveTo(pad.left, y100);
-      ctx.lineTo(pad.left + plotW, y100);
-      ctx.stroke();
-      ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.setLineDash([4, 3]); ctx.strokeStyle = pal.muted; ctx.lineWidth = 1;
+      ctx.moveTo(pad.left, y100); ctx.lineTo(pad.left + plotW, y100); ctx.stroke(); ctx.restore();
     }
     if (showDeposit) {
-      drawCurve(allData.US_DEPOSIT.points, p => p.normIdx, seriesColor('US_DEPOSIT', pal), 2.1, [6, 3]);
+      const col = seriesColor('US_DEPOSIT', pal);
+      drawCurve(allData.US_DEPOSIT.points, p => p.normIdx, col, 2.1, [6, 3]);
+      const lp = allData.US_DEPOSIT.points[endIdx];
+      if (lp) endLabels.push({ y: yOfVal(lp.normIdx), color: col, text: `定存 ${Math.round(lp.normIdx)}` });
     }
     for (const k of activeStocks) {
       const col = seriesColor(k, pal);
       drawCurve(allData[k].points, p => singleStockIndex ? p.price : p.normIdx, col, 2.3);
+      const lp = allData[k].points[endIdx];
+      if (lp) {
+        const v = singleStockIndex ? lp.price : lp.normIdx;
+        endLabels.push({ y: yOfVal(v), color: col, text: `${SERIES_META[k].shortName} ${Math.round(v)}` });
+      }
     }
-    // Single-stock mode: plot exact yearly high & low buy markers
     if (singleStockIndex) {
       const k = activeStocks[0];
-      const invYrs = allData[k].investYears;
       ctx.save();
-      for (const a of invYrs) {
-        const hx = xOfTime(parseDayMs(a.hiDate)), hy = yOfVal(a.hiPrice);
-        const lx = xOfTime(parseDayMs(a.loDate)), ly = yOfVal(a.loPrice);
-        ctx.beginPath(); ctx.arc(hx, hy, 3.6, 0, Math.PI * 2);
+      for (const a of allData[k].investYears) {
+        ctx.beginPath(); ctx.arc(xOfTime(parseDayMs(a.hiDate)), yOfVal(a.hiPrice), 3.6, 0, Math.PI * 2);
         ctx.fillStyle = '#e11d48'; ctx.fill(); ctx.strokeStyle = pal.card; ctx.lineWidth = 1.2; ctx.stroke();
-        ctx.beginPath(); ctx.arc(lx, ly, 3.6, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(xOfTime(parseDayMs(a.loDate)), yOfVal(a.loPrice), 3.6, 0, Math.PI * 2);
         ctx.fillStyle = '#059669'; ctx.fill(); ctx.strokeStyle = pal.card; ctx.lineWidth = 1.2; ctx.stroke();
       }
       ctx.restore();
     }
   } else {
-    // 1. Cumulative Principal Cost Area + Step Line (from US_DEPOSIT timeline which spans full effMinYear)
+    // Cumulative Cost Area + Step Line
     ctx.save();
     ctx.beginPath();
     let fX = null, lX = null;
     for (let i = startIdx; i <= endIdx; i++) {
-      const pt = allData.US_DEPOSIT.points[i];
-      if (!pt) continue;
+      const pt = allData.US_DEPOSIT.points[i]; if (!pt) continue;
       const x = xOfTime(pt.t), y = yOfVal(pt.refCost);
       if (fX === null) { ctx.moveTo(x, y); fX = x; } else ctx.lineTo(x, y);
       lX = x;
     }
     if (fX !== null) {
-      ctx.lineTo(lX, pad.top + plotH);
-      ctx.lineTo(fX, pad.top + plotH);
-      ctx.closePath();
-      ctx.fillStyle = pal.costFill;
-      ctx.fill();
+      ctx.lineTo(lX, pad.top + plotH); ctx.lineTo(fX, pad.top + plotH); ctx.closePath();
+      ctx.fillStyle = pal.costFill; ctx.fill();
     }
     ctx.restore();
     drawCurve(allData.US_DEPOSIT.points, p => p.refCost, pal.costColor, 1.4, [3, 3]);
+    const costEnd = allData.US_DEPOSIT.points[endIdx];
+    if (costEnd) endLabels.push({ y: yOfVal(costEnd.refCost), color: pal.costColor, text: `本金 ${fmtCompactAxis(costEnd.refCost)}` });
 
-    // 2. Subtle timing band between Low & High when stratMode === 'both'
     if (state.stratMode === 'both') {
       for (const k of activeStocks) {
-        const pts = allData[k].points;
-        const col = seriesColor(k, pal);
-        ctx.save();
-        ctx.beginPath();
-        let started = false;
+        const pts = allData[k].points, col = seriesColor(k, pal);
+        ctx.save(); ctx.beginPath(); let started = false;
         for (let i = startIdx; i <= endIdx; i++) {
           const pt = pts[i]; if (!pt) continue;
           const x = xOfTime(pt.t), y = yOfVal(pt.valLo);
@@ -1145,81 +1505,64 @@ function renderMainChart(allData) {
         }
         ctx.closePath();
         ctx.fillStyle = hexAlpha(col, activeStocks.length > 2 ? 0.065 : 0.11);
-        ctx.fill();
-        ctx.restore();
+        ctx.fill(); ctx.restore();
       }
     }
 
-    // 3. US Interest-Rate Deposit Curve
     if (showDeposit) {
-      drawCurve(allData.US_DEPOSIT.points, p => p.val, seriesColor('US_DEPOSIT', pal), 2.4, []);
+      const col = seriesColor('US_DEPOSIT', pal);
+      drawCurve(allData.US_DEPOSIT.points, p => p.val, col, 2.4);
+      const lp = allData.US_DEPOSIT.points[endIdx];
+      if (lp) endLabels.push({ y: yOfVal(lp.val), color: col, text: `定存 ${fmtCompactAxis(lp.val)}` });
     }
 
-    // 4. Stock Market Curves
     for (const k of activeStocks) {
-      const col = seriesColor(k, pal);
-      const pts = allData[k].points;
+      const col = seriesColor(k, pal), pts = allData[k].points, lp = pts[endIdx];
       if (state.stratMode === 'both') {
         drawCurve(pts, p => p.valHi, col, 1.6, [5, 4]);
-        drawCurve(pts, p => p.valLo, col, 2.3, []);
+        drawCurve(pts, p => p.valLo, col, 2.3);
+        if (lp) endLabels.push({ y: yOfVal(lp.valLo), color: col, text: `${SERIES_META[k].shortName} ${fmtCompactAxis(lp.valLo)}` });
       } else if (state.stratMode === 'lo') {
-        drawCurve(pts, p => p.valLo, col, 2.4, []);
+        drawCurve(pts, p => p.valLo, col, 2.4);
+        if (lp) endLabels.push({ y: yOfVal(lp.valLo), color: col, text: `${SERIES_META[k].shortName} ${fmtCompactAxis(lp.valLo)}` });
       } else if (state.stratMode === 'hi') {
-        drawCurve(pts, p => p.valHi, col, 2.4, []);
+        drawCurve(pts, p => p.valHi, col, 2.4);
+        if (lp) endLabels.push({ y: yOfVal(lp.valHi), color: col, text: `${SERIES_META[k].shortName} ${fmtCompactAxis(lp.valHi)}` });
       } else {
-        drawCurve(pts, p => p.valFi, col, 2.4, []);
+        drawCurve(pts, p => p.valFi, col, 2.4);
+        if (lp) endLabels.push({ y: yOfVal(lp.valFi), color: col, text: `${SERIES_META[k].shortName} ${fmtCompactAxis(lp.valFi)}` });
       }
     }
   }
 
+  if (showEndLabels) drawDirectEndLabels(ctx, endLabels, xEnd, pad, plotH, pal);
   drawXAxisTicks(ctx, tMin, tMax, xOfTime, pad, plotW, plotH, pal);
 
-  // Hover Crosshair + Dots
+  // Hover Crosshair
   const hIdx = state.hoverIdx;
   if (hIdx !== null && hIdx >= startIdx && hIdx <= endIdx) {
     const cx = xOfTime(MASTER_MONTHS[hIdx].t);
     ctx.save();
-    ctx.beginPath();
-    ctx.strokeStyle = pal.crosshair;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 3]);
-    ctx.moveTo(cx, pad.top);
-    ctx.lineTo(cx, pad.top + plotH);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.strokeStyle = pal.crosshair; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + plotH); ctx.stroke(); ctx.setLineDash([]);
 
     const dot = (val, col, r = 4) => {
       if (val === null || val === undefined || !isFinite(val) || val <= 0) return;
-      const cy = yOfVal(val);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = col;
-      ctx.fill();
-      ctx.strokeStyle = pal.card;
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, yOfVal(val), r, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = pal.card; ctx.lineWidth = 1.6; ctx.stroke();
     };
-
-    if (showDeposit) {
+    if (showDeposit && allData.US_DEPOSIT.points[hIdx]) {
       const pt = allData.US_DEPOSIT.points[hIdx];
-      if (pt) dot(isIndexMode ? pt.normIdx : pt.val, seriesColor('US_DEPOSIT', pal), 4.2);
+      dot(isIndexMode ? pt.normIdx : pt.val, seriesColor('US_DEPOSIT', pal), 4.2);
     }
     for (const k of activeStocks) {
-      const pt = allData[k].points[hIdx];
-      if (!pt) continue;
+      const pt = allData[k].points[hIdx]; if (!pt) continue;
       const col = seriesColor(k, pal);
-      if (isIndexMode) {
-        dot(singleStockIndex ? pt.price : pt.normIdx, col, 4.2);
-      } else if (state.stratMode === 'both') {
-        dot(pt.valLo, col, 4.2);
-        dot(pt.valHi, col, 3.2);
-      } else if (state.stratMode === 'lo') {
-        dot(pt.valLo, col, 4.2);
-      } else if (state.stratMode === 'hi') {
-        dot(pt.valHi, col, 4.2);
-      } else {
-        dot(pt.valFi, col, 4.2);
-      }
+      if (isIndexMode) dot(singleStockIndex ? pt.price : pt.normIdx, col, 4.2);
+      else if (state.stratMode === 'both') { dot(pt.valLo, col, 4.2); dot(pt.valHi, col, 3.2); }
+      else if (state.stratMode === 'lo') dot(pt.valLo, col, 4.2);
+      else if (state.stratMode === 'hi') dot(pt.valHi, col, 4.2);
+      else dot(pt.valFi, col, 4.2);
     }
     ctx.restore();
   }
@@ -1233,8 +1576,9 @@ function renderIrrChart(allData) {
   const pal = getThemePalette();
   const { startIdx, endIdx, effMinYear } = getSliceRange();
   const events = getVisibleEvents(effMinYear);
+  const showEndLabels = w >= 560;
 
-  const pad = { top: 18, right: 16, bottom: 30, left: w < 460 ? 54 : 66 };
+  const pad = { top: 20, right: showEndLabels ? 108 : 16, bottom: 30, left: w < 460 ? 54 : 64 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
 
@@ -1244,12 +1588,16 @@ function renderIrrChart(allData) {
 
   const activeStocks = STOCK_KEYS.filter(k => state.activeKeys.has(k));
   const showDeposit = state.activeKeys.has('US_DEPOSIT');
-  const mode = state.irrMode; // 'xirr' | 'total' | 'usrate'
+  const mode = state.irrMode;
+  const XIRR_CAP = 45;
 
   let minV = 0, maxV = mode === 'usrate' ? 6.5 : 8;
+  let rawMinV = Infinity, rawMaxV = -Infinity;
   const consider = (v) => {
     if (v !== null && v !== undefined && isFinite(v)) {
-      const cv = mode === 'xirr' ? Math.max(-45, Math.min(45, v)) : v;
+      if (v < rawMinV) rawMinV = v;
+      if (v > rawMaxV) rawMaxV = v;
+      const cv = mode === 'xirr' ? Math.max(-XIRR_CAP, Math.min(XIRR_CAP, v)) : v;
       if (cv < minV) minV = cv;
       if (cv > maxV) maxV = cv;
     }
@@ -1259,24 +1607,19 @@ function renderIrrChart(allData) {
     for (let i = startIdx; i <= endIdx; i++) consider(MASTER_MONTHS[i].usRate);
   } else {
     for (let i = startIdx; i <= endIdx; i++) {
-      if (showDeposit) {
+      if (showDeposit && allData.US_DEPOSIT.points[i]) {
         const dp = allData.US_DEPOSIT.points[i];
-        if (dp) consider(mode === 'xirr' ? dp.xirr : dp.ret);
+        consider(mode === 'xirr' ? dp.xirr : dp.ret);
       }
       for (const k of activeStocks) {
-        const pt = allData[k].points[i];
-        if (!pt) continue;
-        if (mode === 'xirr') {
-          if (state.stratMode === 'both') { consider(pt.xirrLo); consider(pt.xirrHi); }
-          else if (state.stratMode === 'lo') consider(pt.xirrLo);
-          else if (state.stratMode === 'hi') consider(pt.xirrHi);
-          else consider(pt.xirrFi);
-        } else {
-          if (state.stratMode === 'both') { consider(pt.retLo); consider(pt.retHi); }
-          else if (state.stratMode === 'lo') consider(pt.retLo);
-          else if (state.stratMode === 'hi') consider(pt.retHi);
-          else consider(pt.retFi);
-        }
+        const pt = allData[k].points[i]; if (!pt) continue;
+        const loV = mode === 'xirr' ? pt.xirrLo : pt.retLo;
+        const hiV = mode === 'xirr' ? pt.xirrHi : pt.retHi;
+        const fiV = mode === 'xirr' ? pt.xirrFi : pt.retFi;
+        if (state.stratMode === 'both') { consider(loV); consider(hiV); }
+        else if (state.stratMode === 'lo') consider(loV);
+        else if (state.stratMode === 'hi') consider(hiV);
+        else consider(fiV);
       }
     }
   }
@@ -1284,8 +1627,8 @@ function renderIrrChart(allData) {
   const rawSpan = Math.max(4, maxV - minV);
   const candidates = mode === 'usrate' ? [1, 2] : [2, 5, 10, 15, 20, 25, 50, 100];
   const step = candidates.find(s => rawSpan / s <= 6) || Math.ceil(rawSpan / 5 / 50) * 50;
-  const yMin = mode === 'usrate' ? 0 : Math.floor((minV - step * 0.2) / step) * step;
-  const yMax = Math.ceil((maxV + step * 0.2) / step) * step;
+  const yMin = mode === 'usrate' ? 0 : Math.floor((minV - step * 0.15) / step) * step;
+  const yMax = Math.ceil((maxV + step * 0.15) / step) * step;
 
   const yOfVal = (v) => {
     const cv = mode === 'xirr' ? Math.max(yMin, Math.min(yMax, v)) : v;
@@ -1298,7 +1641,6 @@ function renderIrrChart(allData) {
     ctx.fillRect(pad.left, y0, plotW, pad.top + plotH - y0);
   }
 
-  // Grid & round Y ticks
   ctx.save();
   ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillStyle = pal.muted;
@@ -1307,24 +1649,14 @@ function renderIrrChart(allData) {
   for (let val = yMin; val <= yMax + 1e-6; val += step) {
     const clean = Math.abs(val) < 1e-6 ? 0 : val;
     const y = yOfVal(clean);
-    ctx.beginPath();
-    ctx.strokeStyle = pal.gridLine;
-    ctx.lineWidth = 1;
-    ctx.moveTo(pad.left, y);
-    ctx.lineTo(pad.left + plotW, y);
-    ctx.stroke();
+    ctx.beginPath(); ctx.strokeStyle = pal.gridLine; ctx.lineWidth = 1;
+    ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
     ctx.fillText(`${clean > 0 && mode !== 'usrate' ? '+' : ''}${Number.isInteger(clean) ? clean : clean.toFixed(1)}%`, pad.left - 8, y);
   }
   if (yMin <= 0 && yMax >= 0 && mode !== 'usrate') {
     const y0 = yOfVal(0);
-    ctx.beginPath();
-    ctx.strokeStyle = pal.muted;
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([4, 3]);
-    ctx.moveTo(pad.left, y0);
-    ctx.lineTo(pad.left + plotW, y0);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.moveTo(pad.left, y0); ctx.lineTo(pad.left + plotW, y0); ctx.stroke(); ctx.setLineDash([]);
   }
   ctx.restore();
 
@@ -1345,8 +1677,7 @@ function renderIrrChart(allData) {
       }
       if (started) {
         ctx.lineTo(lX, y0); ctx.lineTo(fX, y0); ctx.closePath();
-        ctx.fillStyle = hexAlpha(color, 0.14);
-        ctx.fill();
+        ctx.fillStyle = hexAlpha(color, 0.14); ctx.fill();
       }
     }
     ctx.beginPath();
@@ -1358,71 +1689,94 @@ function renderIrrChart(allData) {
       const x = xOfTime(pt.t), y = yOfVal(v);
       if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
   };
 
+  const endLabels = [];
+  const xEnd = xOfTime(tMax);
+
   if (mode === 'usrate') {
-    drawCurve(MASTER_MONTHS, m => m.usRate, seriesColor('US_DEPOSIT', pal), 2.4, [], true);
+    const col = seriesColor('US_DEPOSIT', pal);
+    drawCurve(MASTER_MONTHS, m => m.usRate, col, 2.4, [], true);
+    const lastR = MASTER_MONTHS[endIdx].usRate;
+    endLabels.push({ y: yOfVal(lastR), color: col, text: `^IRX ${lastR.toFixed(2)}%` });
   } else {
     if (showDeposit) {
-      drawCurve(allData.US_DEPOSIT.points, p => mode === 'xirr' ? p.xirr : p.ret, seriesColor('US_DEPOSIT', pal), 2.3);
+      const col = seriesColor('US_DEPOSIT', pal);
+      const getD = p => mode === 'xirr' ? p.xirr : p.ret;
+      drawCurve(allData.US_DEPOSIT.points, getD, col, 2.3);
+      const lp = allData.US_DEPOSIT.points[endIdx];
+      if (lp && getD(lp) !== null) {
+        const v = getD(lp);
+        endLabels.push({ y: yOfVal(v), color: col, text: `定存 ${v > 0 ? '+' : ''}${v.toFixed(1)}%` });
+      }
     }
     for (const k of activeStocks) {
-      const col = seriesColor(k, pal);
-      const pts = allData[k].points;
+      const col = seriesColor(k, pal), pts = allData[k].points, lp = pts[endIdx];
       const loG = p => mode === 'xirr' ? p.xirrLo : p.retLo;
       const hiG = p => mode === 'xirr' ? p.xirrHi : p.retHi;
       const fiG = p => mode === 'xirr' ? p.xirrFi : p.retFi;
+      let primaryVal = null;
       if (state.stratMode === 'both') {
         drawCurve(pts, hiG, col, 1.5, [5, 4]);
-        drawCurve(pts, loG, col, 2.2, []);
+        drawCurve(pts, loG, col, 2.2);
+        primaryVal = lp ? loG(lp) : null;
       } else if (state.stratMode === 'lo') {
-        drawCurve(pts, loG, col, 2.3, []);
+        drawCurve(pts, loG, col, 2.3);
+        primaryVal = lp ? loG(lp) : null;
       } else if (state.stratMode === 'hi') {
-        drawCurve(pts, hiG, col, 2.3, []);
+        drawCurve(pts, hiG, col, 2.3);
+        primaryVal = lp ? hiG(lp) : null;
       } else {
-        drawCurve(pts, fiG, col, 2.3, []);
+        drawCurve(pts, fiG, col, 2.3);
+        primaryVal = lp ? fiG(lp) : null;
+      }
+      if (primaryVal !== null) {
+        endLabels.push({
+          y: yOfVal(primaryVal),
+          color: col,
+          text: `${SERIES_META[k].shortName} ${primaryVal > 0 ? '+' : ''}${mode === 'total' ? Math.round(primaryVal) : primaryVal.toFixed(1)}%`
+        });
       }
     }
   }
 
+  // Principle #4: Explicitly disclose exact Y-axis clamp bounds so early flat peaks never mislead
+  if (mode === 'xirr' && (rawMaxV > yMax || rawMinV < yMin)) {
+    ctx.save();
+    ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = pal.muted;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillText(`顯示區間 ${yMin}% 至 +${yMax}%（早期極端年化懸停可看精確值）`, pad.left + plotW - 4, pad.top + 3);
+    ctx.restore();
+  }
+
+  if (showEndLabels) drawDirectEndLabels(ctx, endLabels, xEnd, pad, plotH, pal);
   drawXAxisTicks(ctx, tMin, tMax, xOfTime, pad, plotW, plotH, pal);
 
-  // Synchronized Crosshair
   const hIdx = state.hoverIdx;
   if (hIdx !== null && hIdx >= startIdx && hIdx <= endIdx) {
     const cx = xOfTime(MASTER_MONTHS[hIdx].t);
     ctx.save();
-    ctx.beginPath();
-    ctx.strokeStyle = pal.crosshair;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 3]);
-    ctx.moveTo(cx, pad.top);
-    ctx.lineTo(cx, pad.top + plotH);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.strokeStyle = pal.crosshair; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + plotH); ctx.stroke(); ctx.setLineDash([]);
 
     const dot = (val, col, r = 4) => {
       if (val === null || val === undefined || !isFinite(val)) return;
-      const cy = yOfVal(val);
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(cx, yOfVal(val), r, 0, Math.PI * 2);
       ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = pal.card; ctx.lineWidth = 1.6; ctx.stroke();
     };
-
     if (mode === 'usrate') {
       dot(MASTER_MONTHS[hIdx].usRate, seriesColor('US_DEPOSIT', pal), 4.5);
     } else {
-      if (showDeposit) {
+      if (showDeposit && allData.US_DEPOSIT.points[hIdx]) {
         const dp = allData.US_DEPOSIT.points[hIdx];
-        if (dp) dot(mode === 'xirr' ? dp.xirr : dp.ret, seriesColor('US_DEPOSIT', pal), 4.2);
+        dot(mode === 'xirr' ? dp.xirr : dp.ret, seriesColor('US_DEPOSIT', pal), 4.2);
       }
       for (const k of activeStocks) {
-        const pt = allData[k].points[hIdx];
-        if (!pt) continue;
+        const pt = allData[k].points[hIdx]; if (!pt) continue;
         const col = seriesColor(k, pal);
         const loV = mode === 'xirr' ? pt.xirrLo : pt.retLo;
         const hiV = mode === 'xirr' ? pt.xirrHi : pt.retHi;
@@ -1446,36 +1800,29 @@ function renderCompareChart(allData) {
 
   const keys = ['TW', 'US', 'CN_SSE', 'CN_CSI300', 'JP', 'US_DEPOSIT'];
   const isXirr = state.compareMetric === 'xirr';
-  const pad = { top: 26, right: 12, bottom: 38, left: 52 };
+  const pad = { top: 26, right: 12, bottom: 38, left: 54 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
 
-  let maxV = isXirr ? 12 : state.amount * 30;
+  let rawMax = isXirr ? 10 : state.amount * 20;
   for (const k of keys) {
     const s = allData[k].summary;
-    if (s.type === 'deposit') {
-      maxV = Math.max(maxV, (isXirr ? (s.xirr || 0) : s.finalVal) * 1.16);
-    } else {
-      maxV = Math.max(maxV, (isXirr ? (s.lo.xirr || 0) : s.lo.finalVal) * 1.16);
-    }
+    const v = s.type === 'deposit' ? (isXirr ? (s.xirr || 0) : s.finalVal) : (isXirr ? (s.lo.xirr || 0) : s.lo.finalVal);
+    rawMax = Math.max(rawMax, v * 1.12);
   }
-  const yOfVal = (v) => pad.top + plotH - (Math.max(0, v) / Math.max(1e-6, maxV)) * plotH;
+  const nice = niceLinearTicks(0, rawMax, 4);
+  const yOfVal = (v) => pad.top + plotH - (Math.max(0, v) / Math.max(1e-6, nice.yMax)) * plotH;
 
   ctx.save();
   ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillStyle = pal.muted;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  for (let i = 0; i <= 4; i++) {
-    const v = (maxV / 4) * i;
+  for (const v of nice.ticks) {
     const y = yOfVal(v);
-    ctx.beginPath();
-    ctx.strokeStyle = pal.gridLine;
-    ctx.lineWidth = 1;
-    ctx.moveTo(pad.left, y);
-    ctx.lineTo(pad.left + plotW, y);
-    ctx.stroke();
-    ctx.fillText(isXirr ? `${v.toFixed(0)}%` : fmtCompactAxis(v), pad.left - 8, y);
+    ctx.beginPath(); ctx.strokeStyle = pal.gridLine; ctx.lineWidth = 1;
+    ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+    ctx.fillText(isXirr ? `${Math.round(v)}%` : fmtCompactAxis(v), pad.left - 8, y);
   }
   ctx.restore();
 
@@ -1500,12 +1847,9 @@ function renderCompareChart(allData) {
     ctx.globalAlpha = isOn ? 1 : 0.38;
     if (s.type === 'deposit') {
       const v = isXirr ? (s.xirr || 0) : s.finalVal;
-      const y = yOfVal(v);
-      const bw = barW * 1.4;
+      const y = yOfVal(v), bw = barW * 1.4;
       drawRoundedRect(ctx, cx - bw / 2, y, bw, Math.max(2, pad.top + plotH - y), 4);
-      ctx.fillStyle = col;
-      ctx.fill();
-
+      ctx.fillStyle = col; ctx.fill();
       ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = col;
       ctx.fillText(isXirr ? `${v.toFixed(1)}%` : fmtCompactAxis(v), cx, y - 3);
@@ -1517,7 +1861,6 @@ function renderCompareChart(allData) {
 
       drawRoundedRect(ctx, x1, y1, barW, Math.max(2, pad.top + plotH - y1), 4);
       ctx.fillStyle = col; ctx.fill();
-
       drawRoundedRect(ctx, x2, y2, barW, Math.max(2, pad.top + plotH - y2), 4);
       ctx.fillStyle = hexAlpha(col, 0.48); ctx.fill();
       ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
@@ -1538,67 +1881,42 @@ function renderCompareChart(allData) {
     compareBarsGeom.push({ key: k, x: pad.left + groupW * idx, w: groupW });
   });
 
-  // Comparison table
   const tbody = document.getElementById('compareTableBody');
   tbody.innerHTML = keys.map(k => {
-    const s = allData[k].summary;
-    const m = SERIES_META[k];
-    const col = seriesColor(k, pal);
+    const s = allData[k].summary, m = SERIES_META[k], col = seriesColor(k, pal);
     const isOn = state.activeKeys.has(k);
     if (s.type === 'deposit') {
       return `
-        <tr data-key="${k}" class="cmp-row cursor-pointer transition hover:bg-[var(--background)]/70 ${isOn ? '' : 'opacity-45'}">
-          <td class="py-2 pr-2">
-            <div class="flex items-center gap-1.5 font-medium text-[var(--foreground)]">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>
-              <span>${m.fullShort}</span>
-            </div>
-            <div class="text-[var(--muted-foreground)] font-mono pl-4">${s.effStartYear}–${s.maxInvestYear}・均利 ${s.avgRate.toFixed(2)}%</div>
+        <tr data-key="${k}" class="cmp-row ${isOn ? '' : 'is-off'}">
+          <td class="left">
+            <div style="display:flex;align-items:center;gap:6px;font-weight:600;color:var(--foreground)"><span class="dot" style="background:${col}"></span><span>${m.fullShort}</span></div>
+            <div class="mono" style="color:var(--muted-foreground);padding-left:16px">${s.effStartYear}–${s.maxInvestYear}・均利 ${s.avgRate.toFixed(2)}%</div>
           </td>
-          <td colspan="2" class="py-2 px-2 text-right font-mono">
-            <span class="font-semibold text-[var(--foreground)]">${fmtNum(s.finalVal)}</span>
-            <span class="ml-1" style="color:${col}">${fmtPct(s.xirr)}</span>
-          </td>
-          <td class="py-2 pl-2 text-right font-mono" style="color:${col}">+${fmtNum(s.interest)} 息</td>
-        </tr>
-      `;
+          <td colspan="2" class="mono"><strong style="color:var(--foreground)">${fmtNum(s.finalVal)}</strong> <span style="color:${col}">${fmtPct(s.xirr)}</span></td>
+          <td class="mono" style="color:${col}">+${fmtNum(s.interest)} 息</td>
+        </tr>`;
     }
     return `
-      <tr data-key="${k}" class="cmp-row cursor-pointer transition hover:bg-[var(--background)]/70 ${isOn ? '' : 'opacity-45'}">
-        <td class="py-2 pr-2">
-          <div class="flex items-center gap-1.5 font-medium text-[var(--foreground)]">
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>
-            <span>${m.fullShort}</span>
-          </div>
-          <div class="text-[var(--muted-foreground)] font-mono pl-4">${s.effStartYear}–${s.maxInvestYear} (${s.yearsCount}年)</div>
+      <tr data-key="${k}" class="cmp-row ${isOn ? '' : 'is-off'}">
+        <td class="left">
+          <div style="display:flex;align-items:center;gap:6px;font-weight:600;color:var(--foreground)"><span class="dot" style="background:${col}"></span><span>${m.fullShort}</span></div>
+          <div class="mono" style="color:var(--muted-foreground);padding-left:16px">${s.effStartYear}–${s.maxInvestYear} (${s.yearsCount}年)</div>
         </td>
-        <td class="py-2 px-2 text-right font-mono">
-          <div class="text-[var(--foreground)] font-medium">${fmtNum(s.lo.finalVal)}</div>
-          <div style="color:${col}">${fmtPct(s.lo.xirr)}</div>
-        </td>
-        <td class="py-2 px-2 text-right font-mono">
-          <div class="text-[var(--foreground)]">${fmtNum(s.hi.finalVal)}</div>
-          <div class="text-[var(--muted-foreground)]">${fmtPct(s.hi.xirr)}</div>
-        </td>
-        <td class="py-2 pl-2 text-right font-mono text-[var(--muted-foreground)]">
-          <div>+${fmtNum(s.lo.profit)}</div>
-          <div>+${fmtNum(s.hi.profit)}</div>
-        </td>
-      </tr>
-    `;
+        <td class="mono"><div style="color:var(--foreground);font-weight:600">${fmtNum(s.lo.finalVal)}</div><div style="color:${col}">${fmtPct(s.lo.xirr)}</div></td>
+        <td class="mono"><div style="color:var(--foreground)">${fmtNum(s.hi.finalVal)}</div><div style="color:var(--muted-foreground)">${fmtPct(s.hi.xirr)}</div></td>
+        <td class="mono" style="color:var(--muted-foreground)"><div>+${fmtNum(s.lo.profit)}</div><div>+${fmtNum(s.hi.profit)}</div></td>
+      </tr>`;
   }).join('');
 
-  tbody.querySelectorAll('.cmp-row').forEach(tr => {
-    tr.addEventListener('click', () => toggleMarketKey(tr.dataset.key));
-  });
+  tbody.querySelectorAll('.cmp-row').forEach(tr => tr.addEventListener('click', () => toggleMarketKey(tr.dataset.key)));
 }
 
 // ============================================================
-// 6. DOM RENDERING: TOGGLE BAR, KPIs, LEGENDS, EVENTS, LEDGER
+// 6. DOM RENDERING: TOGGLES, KPIs, LEGENDS, EVENTS, LEDGER
 // ============================================================
 function toggleMarketKey(key) {
   if (state.activeKeys.has(key)) {
-    if (state.activeKeys.size <= 1) return; // keep at least one active
+    if (state.activeKeys.size <= 1) return;
     state.activeKeys.delete(key);
   } else {
     state.activeKeys.add(key);
@@ -1610,75 +1928,57 @@ function renderMarketToggleBar() {
   const wrap = document.getElementById('marketToggleBar');
   const pal = getThemePalette();
   wrap.innerHTML = ALL_KEYS.map(k => {
-    const m = SERIES_META[k];
-    const col = seriesColor(k, pal);
-    const on = state.activeKeys.has(k);
+    const m = SERIES_META[k], col = seriesColor(k, pal), on = state.activeKeys.has(k);
     return `
-      <button type="button" data-key="${k}"
-        class="mkt-toggle px-3 py-1.5 rounded-xl text-xs font-medium border cursor-pointer inline-flex items-center gap-2 ${
-          on ? 'bg-[var(--background)] text-[var(--foreground)] shadow-sm' : 'bg-transparent text-[var(--muted-foreground)] opacity-60 hover:opacity-90'
-        }"
-        style="border-color:${on ? col : 'var(--border)'}">
-        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${on ? col : 'var(--muted-foreground)'}"></span>
+      <button type="button" data-key="${k}" class="mkt-toggle ${on ? 'is-on' : ''}" style="border-color:${on ? col : 'var(--border)'}">
+        <span class="dot" style="background:${on ? col : 'var(--muted-foreground)'}"></span>
         <span>${m.fullShort}</span>
-        <span class="font-mono text-[11px] opacity-75">${on ? '✓' : '+'}</span>
-      </button>
-    `;
+        <span class="mono" style="font-size:11px;opacity:0.78">${on ? '✓' : '+'}</span>
+      </button>`;
   }).join('');
-
-  wrap.querySelectorAll('.mkt-toggle').forEach(btn => {
-    btn.addEventListener('click', () => toggleMarketKey(btn.dataset.key));
-  });
+  wrap.querySelectorAll('.mkt-toggle').forEach(b => b.addEventListener('click', () => toggleMarketKey(b.dataset.key)));
 }
 
 function renderKpis(allData) {
   const pal = getThemePalette();
   const active = ALL_KEYS.filter(k => state.activeKeys.has(k));
   const grid = document.getElementById('kpiGrid');
-  const colsClass = active.length <= 2 ? 'lg:grid-cols-2' : active.length === 3 ? 'lg:grid-cols-3' : active.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-5';
-  grid.className = `grid grid-cols-1 sm:grid-cols-2 ${colsClass} gap-2.5`;
+  const colCls = active.length <= 2 ? 'cols-2' : active.length === 3 ? 'cols-3' : active.length === 4 ? 'cols-4' : 'cols-5';
+  grid.className = `kpi-grid ${colCls}`;
 
   grid.innerHTML = active.map(k => {
-    const m = SERIES_META[k];
-    const col = seriesColor(k, pal);
-    const s = allData[k].summary;
+    const m = SERIES_META[k], col = seriesColor(k, pal), s = allData[k].summary;
     if (s.type === 'deposit') {
       return `
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
-              <span class="w-2.5 h-2.5 rounded-full" style="background:${col}"></span>${m.shortName}
-            </span>
-            <span class="font-mono font-semibold" style="color:${col}">XIRR ${fmtPct(s.xirr)}</span>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-name"><span class="dot" style="background:${col}"></span>${m.shortName}</span>
+            <span class="mono" style="color:${col};font-weight:600">XIRR ${fmtPct(s.xirr)}</span>
           </div>
-          <div class="text-lg font-semibold font-mono text-[var(--foreground)]">${fmtNum(s.finalVal)}</div>
-          <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 font-mono">
-            <div class="flex justify-between"><span>累積利息</span><strong style="color:${col}">+${fmtNum(s.interest)} (${fmtPct(s.totalRet)})</strong></div>
-            <div class="flex justify-between"><span>本金 / 均利</span><span>${fmtNum(s.totalCost)}・${s.avgRate.toFixed(2)}%</span></div>
+          <div class="kpi-big mono">${fmtNum(s.finalVal)}</div>
+          <div class="kpi-meta mono" style="display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;justify-content:space-between"><span>累積利息</span><strong style="color:${col}">+${fmtNum(s.interest)} (${fmtPct(s.totalRet)})</strong></div>
+            <div style="display:flex;justify-content:space-between"><span>本金 / 均利</span><span>${fmtNum(s.totalCost)}・${s.avgRate.toFixed(2)}%</span></div>
           </div>
-        </div>
-      `;
+        </div>`;
     }
     return `
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1.5">
-        <div class="flex items-center justify-between text-xs">
-          <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:${col}"></span>${m.shortName}
-          </span>
-          <span class="font-mono text-[var(--muted-foreground)]">${s.yearsCount}年</span>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-name"><span class="dot" style="background:${col}"></span>${m.shortName}</span>
+          <span class="kpi-meta mono">${s.yearsCount}年</span>
         </div>
-        <div class="flex items-baseline justify-between gap-2">
-          <span class="text-xs text-[var(--muted-foreground)]">低點</span>
-          <span class="text-base font-semibold font-mono text-[var(--foreground)]">${fmtNum(s.lo.finalVal)}</span>
-          <span class="text-xs font-mono font-semibold" style="color:${col}">${fmtPct(s.lo.xirr)}</span>
+        <div class="kpi-row">
+          <span class="kpi-meta">低點</span>
+          <span class="kpi-med mono">${fmtNum(s.lo.finalVal)}</span>
+          <span class="mono" style="font-size:12px;font-weight:600;color:${col}">${fmtPct(s.lo.xirr)}</span>
         </div>
-        <div class="flex items-baseline justify-between gap-2 pt-1 border-t border-[var(--border)]">
-          <span class="text-xs text-[var(--muted-foreground)]">高點</span>
-          <span class="text-sm font-mono text-[var(--foreground)]">${fmtNum(s.hi.finalVal)}</span>
-          <span class="text-xs font-mono text-[var(--muted-foreground)]">${fmtPct(s.hi.xirr)}</span>
+        <div class="kpi-row kpi-row-sub">
+          <span class="kpi-meta">高點</span>
+          <span class="kpi-sm mono">${fmtNum(s.hi.finalVal)}</span>
+          <span class="kpi-meta mono">${fmtPct(s.hi.xirr)}</span>
         </div>
-      </div>
-    `;
+      </div>`;
   }).join('');
 }
 
@@ -1689,73 +1989,52 @@ function renderLegends() {
     : state.stratMode === 'lo' ? '（每年低點進場）'
     : state.stratMode === 'hi' ? '（每年高點進場）' : '（每年首日進場）';
 
-  const activeItems = active.map(k => {
-    const col = seriesColor(k, pal);
-    return `<span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block" style="background:${col}"></span>${SERIES_META[k].fullShort}</span>`;
-  }).join('');
-
+  const items = active.map(k => `<span class="legend-item"><span class="legend-line" style="background:${seriesColor(k, pal)}"></span>${SERIES_META[k].fullShort}</span>`).join('');
   const mainLeg = document.getElementById('mainChartLegend');
   if (state.mainChartMode === 'index') {
     const activeStocks = STOCK_KEYS.filter(k => state.activeKeys.has(k));
     const single = activeStocks.length === 1 && !state.activeKeys.has('US_DEPOSIT');
     mainLeg.innerHTML = single
-      ? `${activeItems} <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#e11d48"></span>年度高點買進</span> <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#059669"></span>年度低點買進</span>`
-      : `${activeItems} <span class="text-[var(--muted-foreground)]">（均以起始月＝100 標準化對比）</span>`;
+      ? `${items} <span class="legend-item"><span class="dot" style="background:#e11d48"></span>年度高點買進</span> <span class="legend-item"><span class="dot" style="background:#059669"></span>年度低點買進</span>`
+      : `${items} <span>（均以起始月＝100 標準化對比）</span>`;
   } else {
-    mainLeg.innerHTML = `
-      ${activeItems}
-      <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block border-t-2 border-dashed" style="border-color:${pal.costColor}"></span>累積本金</span>
-      <span class="text-[var(--muted-foreground)]">${stratDesc}</span>
-    `;
+    mainLeg.innerHTML = `${items} <span class="legend-item"><span class="legend-dash" style="border-color:${pal.costColor}"></span>累積本金</span> <span>${stratDesc}</span>`;
   }
 
   const irrLeg = document.getElementById('irrLegend');
-  if (state.irrMode === 'usrate') {
-    irrLeg.innerHTML = `<span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block" style="background:${seriesColor('US_DEPOSIT', pal)}"></span>美國 3 個月期國庫券年化利率（^IRX %，作為存款利息基準）</span>`;
-  } else {
-    irrLeg.innerHTML = `${activeItems} <span class="text-[var(--muted-foreground)]">${stratDesc}</span>`;
-  }
+  irrLeg.innerHTML = state.irrMode === 'usrate'
+    ? `<span class="legend-item"><span class="legend-line" style="background:${seriesColor('US_DEPOSIT', pal)}"></span>美國 3 個月期國庫券年化利率（^IRX %，作為存款利息基準）</span>`
+    : `${items} <span>${stratDesc}</span>`;
 }
 
 function renderEventTimeline(allData) {
   const { startIdx, endIdx, effMinYear } = getSliceRange();
   const minDate = `${effMinYear}-01-01`;
   const grid = document.getElementById('eventTimelineGrid');
-
-  const list = FINANCIAL_EVENTS.filter(ev => {
-    if (ev.date < minDate) return false;
-    if (state.eventCat !== 'all' && ev.cat !== state.eventCat) return false;
-    return true;
-  });
+  const list = FINANCIAL_EVENTS.filter(ev => ev.date >= minDate && (state.eventCat === 'all' || ev.cat === state.eventCat));
 
   grid.innerHTML = list.map(ev => {
     const cat = CAT_LABELS[ev.cat];
     const isPinned = ev.id === state.pinnedEventId;
     return `
-      <button type="button" data-evid="${ev.id}"
-        class="event-chip text-left p-2.5 rounded-xl border cursor-pointer ${
-          isPinned ? 'border-[var(--primary)] bg-[var(--background)] shadow-sm' : 'border-[var(--border)] bg-[var(--background)]/50 hover:bg-[var(--background)]'
-        }">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="font-mono text-[var(--muted-foreground)]">${ev.date}</span>
-          <span class="px-1.5 py-0.5 rounded text-xs font-medium text-white" style="background:${cat.color}">${cat.label}</span>
+      <button type="button" data-evid="${ev.id}" class="event-chip ${isPinned ? 'is-pinned' : ''}">
+        <div class="event-chip-top">
+          <span class="mono" style="color:var(--muted-foreground)">${ev.date}</span>
+          <span class="cat-pill" style="background:${cat.color}">${cat.label}</span>
         </div>
-        <div class="font-semibold text-xs sm:text-sm text-[var(--foreground)] mt-1">${ev.title}</div>
-        <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${ev.desc}</div>
-      </button>
-    `;
+        <div class="event-chip-title">${ev.title}</div>
+        <div class="event-chip-desc">${ev.desc}</div>
+      </button>`;
   }).join('');
 
   grid.querySelectorAll('[data-evid]').forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.evid;
-      state.pinnedEventId = (state.pinnedEventId === id) ? null : id;
+      state.pinnedEventId = state.pinnedEventId === id ? null : id;
       if (state.pinnedEventId) {
         const ev = FINANCIAL_EVENTS.find(e => e.id === state.pinnedEventId);
         state.hoverIdx = ev ? findClosestMonthIdx(parseDayMs(ev.date), startIdx, endIdx) : null;
-      } else {
-        state.hoverIdx = null;
-      }
+      } else state.hoverIdx = null;
       renderAll();
     });
   });
@@ -1765,32 +2044,21 @@ function renderEventTimeline(allData) {
     const ev = FINANCIAL_EVENTS.find(e => e.id === state.pinnedEventId);
     if (ev && ev.date >= minDate) {
       const idx = findClosestMonthIdx(parseDayMs(ev.date), startIdx, endIdx);
-      const mm = MASTER_MONTHS[idx];
-      const pal = getThemePalette();
-      const cat = CAT_LABELS[ev.cat];
+      const mm = MASTER_MONTHS[idx], pal = getThemePalette(), cat = CAT_LABELS[ev.cat];
       banner.classList.remove('hidden');
       const badge = document.getElementById('pinnedEventBadge');
-      badge.textContent = cat.label; badge.style.background = cat.color; badge.style.color = '#ffffff';
+      badge.textContent = cat.label; badge.style.background = cat.color;
       document.getElementById('pinnedEventTitle').textContent = ev.title;
       document.getElementById('pinnedEventDate').textContent = `${ev.date}（對齊月結：${mm.ym}｜美國利率 ${mm.usRate.toFixed(2)}%）`;
       document.getElementById('pinnedEventDesc').textContent = ev.desc;
-
-      const active = ALL_KEYS.filter(k => state.activeKeys.has(k));
-      document.getElementById('pinnedEventMetrics').innerHTML = active.map(k => {
-        const pt = allData[k].points[idx];
-        if (!pt) return '';
+      document.getElementById('pinnedEventMetrics').innerHTML = ALL_KEYS.filter(k => state.activeKeys.has(k)).map(k => {
+        const pt = allData[k].points[idx]; if (!pt) return '';
         const col = seriesColor(k, pal);
-        if (k === 'US_DEPOSIT') {
-          return `<span><strong style="color:${col}">美國定存</strong> ${fmtNum(pt.val)} (息+${fmtNum(pt.interest)})</span>`;
-        }
+        if (k === 'US_DEPOSIT') return `<span><strong style="color:${col}">美國定存</strong> ${fmtNum(pt.val)} (息+${fmtNum(pt.interest)})</span>`;
         return `<span><strong style="color:${col}">${SERIES_META[k].shortName}</strong> 低${fmtNum(pt.valLo)} / 高${fmtNum(pt.valHi)}</span>`;
       }).join('');
-    } else {
-      banner.classList.add('hidden');
-    }
-  } else {
-    banner.classList.add('hidden');
-  }
+    } else banner.classList.add('hidden');
+  } else banner.classList.add('hidden');
 }
 
 function renderLedger(allData) {
@@ -1801,123 +2069,81 @@ function renderLedger(allData) {
   const body = document.getElementById('ledgerBody');
   const btn = document.getElementById('btnToggleTable');
 
-  const filterByQuery = (rows) => !q ? rows : rows.filter(r => {
+  const filterRows = (rows) => !q ? rows : rows.filter(r => {
     const evHit = FINANCIAL_EVENTS.some(e => e.date.startsWith(String(r.year)) && (e.title.toLowerCase().includes(q) || e.short.toLowerCase().includes(q)));
     return String(r.year).includes(q) || evHit;
   });
 
   if (view === 'MULTI') {
     const activeStocks = STOCK_KEYS.filter(k => state.activeKeys.has(k));
-    const depLedger = allData.US_DEPOSIT.ledger;
-    const rows = filterByQuery(depLedger);
+    const rows = filterRows(allData.US_DEPOSIT.ledger);
     const total = rows.length;
     const shown = (!state.showAllRows && !q && rows.length > 10) ? [...rows.slice(0, 5), null, ...rows.slice(-5)] : rows;
     btn.textContent = state.showAllRows ? '精簡顯示' : `展開全部 ${total} 年`;
     btn.style.display = (total <= 10 || q) ? 'none' : '';
 
-    head.innerHTML = `
-      <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-right">
-        <th class="py-2 pr-2 text-left font-medium">年份</th>
-        <th class="py-2 px-2 font-medium">累積本金</th>
-        <th class="py-2 px-2 font-medium">美國均利 / 定存本息</th>
-        ${activeStocks.map(k => `<th class="py-2 px-2 font-medium" style="color:${seriesColor(k, pal)}">${SERIES_META[k].shortName}（低 / 高）</th>`).join('')}
-      </tr>
-    `;
-
+    head.innerHTML = `<tr><th class="left">年份</th><th>累積本金</th><th>美國均利 / 定存本息</th>${activeStocks.map(k => `<th style="color:${seriesColor(k, pal)}">${SERIES_META[k].shortName}（低 / 高）</th>`).join('')}</tr>`;
     body.innerHTML = shown.map(r => {
-      if (r === null) {
-        return `<tr><td colspan="${3 + activeStocks.length}" class="py-2 text-center text-[var(--muted-foreground)] bg-[var(--background)]/40">⋯⋯ 中間省略 ${total - 10} 年，點擊右上角「展開全部」檢視 ⋯⋯</td></tr>`;
-      }
+      if (r === null) return `<tr class="omit-row"><td colspan="${3 + activeStocks.length}">⋯⋯ 中間省略 ${total - 10} 年，點擊右上角「展開全部」檢視 ⋯⋯</td></tr>`;
       const ev = FINANCIAL_EVENTS.find(e => e.date.startsWith(String(r.year)));
-      const evTag = ev ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">${ev.short}</span>` : '';
-      return `
-        <tr class="hover:bg-[var(--background)]/60 transition">
-          <td class="py-2 pr-2 font-mono font-semibold text-[var(--foreground)] whitespace-nowrap">${r.year}${evTag}</td>
-          <td class="py-2 px-2 text-right font-mono text-[var(--muted-foreground)]">${fmtNum(r.cumCost)}</td>
-          <td class="py-2 px-2 text-right font-mono whitespace-nowrap">
-            <span style="color:${seriesColor('US_DEPOSIT', pal)}">${fmtNum(r.endVal)}</span>
-            <span class="text-[var(--muted-foreground)] ml-1">(${r.avgRate.toFixed(2)}%)</span>
-          </td>
-          ${activeStocks.map(k => {
-            const snap = allData[k].yearEndSnap.get(r.year);
-            if (!snap) return `<td class="py-2 px-2 text-right font-mono text-[var(--muted-foreground)]">—</td>`;
-            return `<td class="py-2 px-2 text-right font-mono whitespace-nowrap"><span class="text-[var(--foreground)]">${fmtNum(snap.valLo)}</span> <span class="text-[var(--muted-foreground)]">/ ${fmtNum(snap.valHi)}</span></td>`;
-          }).join('')}
-        </tr>
-      `;
+      const evTag = ev ? `<span class="ev-tag">${ev.short}</span>` : '';
+      return `<tr>
+        <td class="left mono" style="font-weight:600">${r.year}${evTag}</td>
+        <td class="mono" style="color:var(--muted-foreground)">${fmtNum(r.cumCost)}</td>
+        <td class="mono"><span style="color:${seriesColor('US_DEPOSIT', pal)}">${fmtNum(r.endVal)}</span> <span style="color:var(--muted-foreground)">(${r.avgRate.toFixed(2)}%)</span></td>
+        ${activeStocks.map(k => {
+          const snap = allData[k].yearEndSnap.get(r.year);
+          return snap ? `<td class="mono">${fmtNum(snap.valLo)} <span style="color:var(--muted-foreground)">/ ${fmtNum(snap.valHi)}</span></td>` : `<td class="mono" style="color:var(--muted-foreground)">—</td>`;
+        }).join('')}
+      </tr>`;
     }).join('');
   } else if (view === 'US_DEPOSIT') {
-    const rows = filterByQuery(allData.US_DEPOSIT.ledger);
+    const rows = filterRows(allData.US_DEPOSIT.ledger);
     const total = rows.length;
     const shown = (!state.showAllRows && !q && rows.length > 10) ? [...rows.slice(0, 5), null, ...rows.slice(-5)] : rows;
     btn.textContent = state.showAllRows ? '精簡顯示' : `展開全部 ${total} 年`;
     btn.style.display = (total <= 10 || q) ? 'none' : '';
 
-    head.innerHTML = `
-      <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-right">
-        <th class="py-2 pr-2 text-left font-medium">年份</th>
-        <th class="py-2 px-2 font-medium">當年美國平均利率 (^IRX)</th>
-        <th class="py-2 px-2 font-medium">累積投入本金</th>
-        <th class="py-2 px-2 font-medium">當年度利息</th>
-        <th class="py-2 px-2 font-medium">累積總利息</th>
-        <th class="py-2 px-2 font-medium">年底本息合計</th>
-        <th class="py-2 pl-2 font-medium">累積 XIRR</th>
-      </tr>
-    `;
+    head.innerHTML = `<tr><th class="left">年份</th><th>美國均利 (^IRX)</th><th>累積本金</th><th>當年度利息</th><th>累積總利息</th><th>年底本息合計</th><th>累積 XIRR</th></tr>`;
     const depCol = seriesColor('US_DEPOSIT', pal);
     body.innerHTML = shown.map(r => {
-      if (r === null) return `<tr><td colspan="7" class="py-2 text-center text-[var(--muted-foreground)] bg-[var(--background)]/40">⋯⋯ 中間省略 ${total - 10} 年 ⋯⋯</td></tr>`;
-      return `
-        <tr class="hover:bg-[var(--background)]/60 transition">
-          <td class="py-2 pr-2 font-mono font-semibold text-[var(--foreground)]">${r.year}</td>
-          <td class="py-2 px-2 text-right font-mono" style="color:${depCol}">${r.avgRate.toFixed(2)}%</td>
-          <td class="py-2 px-2 text-right font-mono text-[var(--muted-foreground)]">${fmtNum(r.cumCost)}</td>
-          <td class="py-2 px-2 text-right font-mono text-[var(--foreground)]">+${fmtNum(r.yearInterest)}</td>
-          <td class="py-2 px-2 text-right font-mono" style="color:${depCol}">+${fmtNum(r.cumInterest)}</td>
-          <td class="py-2 px-2 text-right font-mono font-semibold text-[var(--foreground)]">${fmtNum(r.endVal)}</td>
-          <td class="py-2 pl-2 text-right font-mono" style="color:${depCol}">${fmtPct(r.endXirr)}</td>
-        </tr>
-      `;
+      if (r === null) return `<tr class="omit-row"><td colspan="7">⋯⋯ 中間省略 ${total - 10} 年 ⋯⋯</td></tr>`;
+      return `<tr>
+        <td class="left mono" style="font-weight:600">${r.year}</td>
+        <td class="mono" style="color:${depCol}">${r.avgRate.toFixed(2)}%</td>
+        <td class="mono" style="color:var(--muted-foreground)">${fmtNum(r.cumCost)}</td>
+        <td class="mono">+${fmtNum(r.yearInterest)}</td>
+        <td class="mono" style="color:${depCol}">+${fmtNum(r.cumInterest)}</td>
+        <td class="mono" style="font-weight:600">${fmtNum(r.endVal)}</td>
+        <td class="mono" style="color:${depCol}">${fmtPct(r.endXirr)}</td>
+      </tr>`;
     }).join('');
   } else {
-    const rows = filterByQuery(allData[view].ledger);
+    const rows = filterRows(allData[view].ledger);
     const total = rows.length;
     const shown = (!state.showAllRows && !q && rows.length > 10) ? [...rows.slice(0, 5), null, ...rows.slice(-5)] : rows;
     btn.textContent = state.showAllRows ? '精簡顯示' : `展開全部 ${total} 年`;
     btn.style.display = (total <= 10 || q) ? 'none' : '';
 
-    head.innerHTML = `
-      <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-right">
-        <th class="py-2 pr-2 text-left font-medium">年份</th>
-        <th class="py-2 px-2 text-left font-medium">年度最高點（日 / 點位）</th>
-        <th class="py-2 px-2 text-left font-medium">年度最低點（日 / 點位）</th>
-        <th class="py-2 px-2 font-medium">年內震幅</th>
-        <th class="py-2 px-2 font-medium">累積本金</th>
-        <th class="py-2 px-2 font-medium">高點組合</th>
-        <th class="py-2 px-2 font-medium">低點組合</th>
-        <th class="py-2 pl-2 font-medium">年末 XIRR (高 / 低)</th>
-      </tr>
-    `;
+    head.innerHTML = `<tr><th class="left">年份</th><th class="left">年度最高點（日 / 點位）</th><th class="left">年度最低點（日 / 點位）</th><th>年內震幅</th><th>累積本金</th><th>高點組合</th><th>低點組合</th><th>年末 XIRR (高 / 低)</th></tr>`;
     body.innerHTML = shown.map(r => {
-      if (r === null) return `<tr><td colspan="8" class="py-2 text-center text-[var(--muted-foreground)] bg-[var(--background)]/40">⋯⋯ 中間省略 ${total - 10} 年 ⋯⋯</td></tr>`;
-      return `
-        <tr class="hover:bg-[var(--background)]/60 transition">
-          <td class="py-2 pr-2 font-mono font-semibold text-[var(--foreground)]">${r.year}</td>
-          <td class="py-2 px-2 font-mono whitespace-nowrap"><span style="color:#e11d48">${r.hiPrice.toLocaleString('en-US')}</span> <span class="text-[var(--muted-foreground)]">${r.hiDate}</span></td>
-          <td class="py-2 px-2 font-mono whitespace-nowrap"><span style="color:#059669">${r.loPrice.toLocaleString('en-US')}</span> <span class="text-[var(--muted-foreground)]">${r.loDate}</span></td>
-          <td class="py-2 px-2 text-right font-mono text-[var(--muted-foreground)]">+${r.amp.toFixed(1)}%</td>
-          <td class="py-2 px-2 text-right font-mono text-[var(--muted-foreground)]">${fmtNum(r.cumCost)}</td>
-          <td class="py-2 px-2 text-right font-mono">${fmtNum(r.endValHi)}</td>
-          <td class="py-2 px-2 text-right font-mono font-semibold">${fmtNum(r.endValLo)}</td>
-          <td class="py-2 pl-2 text-right font-mono whitespace-nowrap"><span style="color:#e11d48">${fmtPct(r.endXirrHi)}</span> / <span style="color:#059669">${fmtPct(r.endXirrLo)}</span></td>
-        </tr>
-      `;
+      if (r === null) return `<tr class="omit-row"><td colspan="8">⋯⋯ 中間省略 ${total - 10} 年 ⋯⋯</td></tr>`;
+      return `<tr>
+        <td class="left mono" style="font-weight:600">${r.year}</td>
+        <td class="left mono"><span style="color:#e11d48">${r.hiPrice.toLocaleString('en-US')}</span> <span style="color:var(--muted-foreground)">${r.hiDate}</span></td>
+        <td class="left mono"><span style="color:#059669">${r.loPrice.toLocaleString('en-US')}</span> <span style="color:var(--muted-foreground)">${r.loDate}</span></td>
+        <td class="mono" style="color:var(--muted-foreground)">+${r.amp.toFixed(1)}%</td>
+        <td class="mono" style="color:var(--muted-foreground)">${fmtNum(r.cumCost)}</td>
+        <td class="mono">${fmtNum(r.endValHi)}</td>
+        <td class="mono" style="font-weight:600">${fmtNum(r.endValLo)}</td>
+        <td class="mono"><span style="color:#e11d48">${fmtPct(r.endXirrHi)}</span> / <span style="color:#059669">${fmtPct(r.endXirrLo)}</span></td>
+      </tr>`;
     }).join('');
   }
 }
 
 // ============================================================
-// 7. MULTI-MARKET SYNCHRONIZED TOOLTIPS & POINTER EVENTS
+// 7. TOOLTIPS & POINTER EVENTS
 // ============================================================
 function updateTooltips(allData, source) {
   const mainTip = document.getElementById('mainTooltip');
@@ -1930,22 +2156,17 @@ function updateTooltips(allData, source) {
     return;
   }
 
-  const mm = MASTER_MONTHS[idx];
-  const pal = getThemePalette();
+  const mm = MASTER_MONTHS[idx], pal = getThemePalette();
   const active = ALL_KEYS.filter(k => state.activeKeys.has(k));
   const nearEv = FINANCIAL_EVENTS.find(e => Math.abs(parseDayMs(e.date) - mm.t) <= 35 * 86400000);
   const evHtml = nearEv
-    ? `<div class="mt-1.5 pt-1.5 border-t border-[var(--border)]">
-         <span class="inline-block px-1.5 py-0.5 rounded text-white font-medium mr-1" style="background:${CAT_LABELS[nearEv.cat].color}">${nearEv.short}</span>
-         <span class="text-[var(--foreground)] font-medium">${nearEv.title}</span>
-       </div>` : '';
+    ? `<div class="tip-sep"><span class="cat-pill" style="background:${CAT_LABELS[nearEv.cat].color};margin-right:6px;padding:1px 6px">${nearEv.short}</span><strong>${nearEv.title}</strong></div>` : '';
 
   if (source === 'main' && mainGeom) {
     const x = mainGeom.xOfTime(mm.t);
     const wrapW = document.getElementById('mainChartWrap').clientWidth;
-    const tipLeft = x > wrapW * 0.56 ? Math.max(8, x - 305) : Math.min(wrapW - 300, x + 14);
-    mainTip.style.left = `${tipLeft}px`;
-    mainTip.style.top = `56px`;
+    mainTip.style.left = `${x > wrapW * 0.54 ? Math.max(8, x - 315) : Math.min(wrapW - 305, x + 14)}px`;
+    mainTip.style.top = '56px';
     mainTip.classList.remove('hidden');
     irrTip.classList.add('hidden');
 
@@ -1955,80 +2176,57 @@ function updateTooltips(allData, source) {
     const depPt = allData.US_DEPOSIT.points[idx];
 
     const rowsHtml = active.map(k => {
-      const pt = allData[k].points[idx];
-      if (!pt) return '';
+      const pt = allData[k].points[idx]; if (!pt) return '';
       const col = seriesColor(k, pal);
       if (k === 'US_DEPOSIT') {
-        const right = isIndex
-          ? `${pt.normIdx.toFixed(1)} (利率 ${mm.usRate.toFixed(2)}%)`
-          : `${fmtNum(pt.val)} <span class="text-[var(--muted-foreground)]">(息+${fmtNum(pt.interest)})</span>`;
-        return `<div class="flex justify-between gap-3"><span style="color:${col}">● 美國定存</span><span class="text-[var(--foreground)]">${right}</span></div>`;
+        const right = isIndex ? `${pt.normIdx.toFixed(1)} (利率 ${mm.usRate.toFixed(2)}%)` : `${fmtNum(pt.val)} <span style="color:var(--muted-foreground)">(息+${fmtNum(pt.interest)})</span>`;
+        return `<div class="tip-row"><span style="color:${col}">● 美國定存</span><span>${right}</span></div>`;
       }
       if (isIndex) {
-        const right = singleStock ? `${pt.price.toLocaleString('en-US')} 點` : `${pt.normIdx.toFixed(1)} (${pt.price.toLocaleString('en-US')})`;
-        return `<div class="flex justify-between gap-3"><span style="color:${col}">● ${SERIES_META[k].shortName}</span><span class="text-[var(--foreground)]">${right}</span></div>`;
+        return `<div class="tip-row"><span style="color:${col}">● ${SERIES_META[k].shortName}</span><span>${singleStock ? pt.price.toLocaleString('en-US') + ' 點' : pt.normIdx.toFixed(1) + ' (' + pt.price.toLocaleString('en-US') + ')'}</span></div>`;
       }
-      const right = state.stratMode === 'both'
-        ? `低 <strong>${fmtNum(pt.valLo)}</strong> / 高 ${fmtNum(pt.valHi)}`
+      const right = state.stratMode === 'both' ? `低 <strong>${fmtNum(pt.valLo)}</strong> / 高 ${fmtNum(pt.valHi)}`
         : state.stratMode === 'lo' ? `${fmtNum(pt.valLo)} (${fmtPct(pt.retLo)})`
         : state.stratMode === 'hi' ? `${fmtNum(pt.valHi)} (${fmtPct(pt.retHi)})`
         : `${fmtNum(pt.valFi)} (${fmtPct(pt.retFi)})`;
-      return `<div class="flex justify-between gap-3"><span style="color:${col}">● ${SERIES_META[k].shortName}</span><span class="text-[var(--foreground)]">${right}</span></div>`;
+      return `<div class="tip-row"><span style="color:${col}">● ${SERIES_META[k].shortName}</span><span>${right}</span></div>`;
     }).join('');
 
     mainTip.innerHTML = `
-      <div class="flex items-center justify-between font-mono font-semibold text-[var(--foreground)] mb-1.5">
-        <span>${mm.ym}</span>
-        <span class="text-[var(--muted-foreground)] font-normal">美國利率 ${mm.usRate.toFixed(2)}%</span>
-      </div>
-      <div class="space-y-1 font-mono">${rowsHtml}</div>
-      ${!isIndex && depPt ? `<div class="flex justify-between gap-3 pt-1 mt-1.5 border-t border-[var(--border)] font-mono text-[var(--muted-foreground)]"><span>累積本金</span><span>${fmtNum(depPt.refCost)}</span></div>` : ''}
-      ${evHtml}
-    `;
+      <div class="tip-head mono"><span>${mm.ym}</span><span style="color:var(--muted-foreground);font-weight:400">美國利率 ${mm.usRate.toFixed(2)}%</span></div>
+      <div class="tip-rows mono">${rowsHtml}</div>
+      ${!isIndex && depPt ? `<div class="tip-row tip-sep mono" style="color:var(--muted-foreground)"><span>累積本金</span><span>${fmtNum(depPt.refCost)}</span></div>` : ''}
+      ${evHtml}`;
   } else if (source === 'irr' && irrGeom) {
     const x = irrGeom.xOfTime(mm.t);
     const wrapW = document.getElementById('irrChartWrap').clientWidth;
-    const tipLeft = x > wrapW * 0.56 ? Math.max(8, x - 295) : Math.min(wrapW - 290, x + 14);
-    irrTip.style.left = `${tipLeft}px`;
-    irrTip.style.top = `20px`;
+    irrTip.style.left = `${x > wrapW * 0.54 ? Math.max(8, x - 305) : Math.min(wrapW - 295, x + 14)}px`;
+    irrTip.style.top = '22px';
     irrTip.classList.remove('hidden');
     mainTip.classList.add('hidden');
 
     if (state.irrMode === 'usrate') {
       const dp = allData.US_DEPOSIT.points[idx];
       irrTip.innerHTML = `
-        <div class="font-mono font-semibold text-[var(--foreground)] mb-1">${mm.ym}</div>
-        <div class="space-y-1 font-mono">
-          <div class="flex justify-between gap-3"><span style="color:${seriesColor('US_DEPOSIT', pal)}">● 美國 3M 基準利率</span><strong>${mm.usRate.toFixed(2)}%</strong></div>
-          ${dp ? `<div class="flex justify-between gap-3 text-[var(--muted-foreground)]"><span>當月定存本息</span><span>${fmtNum(dp.val)} (息+${fmtNum(dp.interest)})</span></div>` : ''}
-        </div>
-        ${evHtml}
-      `;
+        <div class="tip-head mono"><span>${mm.ym}</span></div>
+        <div class="tip-rows mono">
+          <div class="tip-row"><span style="color:${seriesColor('US_DEPOSIT', pal)}">● 美國 3M 基準利率</span><strong>${mm.usRate.toFixed(2)}%</strong></div>
+          ${dp ? `<div class="tip-row" style="color:var(--muted-foreground)"><span>當月定存本息</span><span>${fmtNum(dp.val)} (息+${fmtNum(dp.interest)})</span></div>` : ''}
+        </div>${evHtml}`;
     } else {
       const isXirr = state.irrMode === 'xirr';
       const rowsHtml = active.map(k => {
-        const pt = allData[k].points[idx];
-        if (!pt) return '';
+        const pt = allData[k].points[idx]; if (!pt) return '';
         const col = seriesColor(k, pal);
-        if (k === 'US_DEPOSIT') {
-          return `<div class="flex justify-between gap-3"><span style="color:${col}">● 美國定存</span><span>${fmtPct(isXirr ? pt.xirr : pt.ret)}</span></div>`;
-        }
-        const loV = isXirr ? pt.xirrLo : pt.retLo;
-        const hiV = isXirr ? pt.xirrHi : pt.retHi;
-        const fiV = isXirr ? pt.xirrFi : pt.retFi;
+        if (k === 'US_DEPOSIT') return `<div class="tip-row"><span style="color:${col}">● 美國定存</span><span>${fmtPct(isXirr ? pt.xirr : pt.ret)}</span></div>`;
+        const loV = isXirr ? pt.xirrLo : pt.retLo, hiV = isXirr ? pt.xirrHi : pt.retHi, fiV = isXirr ? pt.xirrFi : pt.retFi;
         const right = state.stratMode === 'both' ? `低 <strong>${fmtPct(loV)}</strong> / 高 ${fmtPct(hiV)}`
           : state.stratMode === 'lo' ? fmtPct(loV) : state.stratMode === 'hi' ? fmtPct(hiV) : fmtPct(fiV);
-        return `<div class="flex justify-between gap-3"><span style="color:${col}">● ${SERIES_META[k].shortName}</span><span>${right}</span></div>`;
+        return `<div class="tip-row"><span style="color:${col}">● ${SERIES_META[k].shortName}</span><span>${right}</span></div>`;
       }).join('');
-
       irrTip.innerHTML = `
-        <div class="flex items-center justify-between font-mono font-semibold text-[var(--foreground)] mb-1.5">
-          <span>${mm.ym}</span>
-          <span class="text-[var(--muted-foreground)] font-normal">${isXirr ? '累積 XIRR' : '累積總報酬'}</span>
-        </div>
-        <div class="space-y-1 font-mono">${rowsHtml}</div>
-        ${evHtml}
-      `;
+        <div class="tip-head mono"><span>${mm.ym}</span><span style="color:var(--muted-foreground);font-weight:400">${isXirr ? '累積 XIRR' : '累積總報酬'}</span></div>
+        <div class="tip-rows mono">${rowsHtml}</div>${evHtml}`;
     }
   }
 }
@@ -2039,16 +2237,14 @@ function attachChartPointer(canvasId, source) {
     const geom = source === 'main' ? mainGeom : irrGeom;
     if (!geom) return;
     const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
 
     if (source === 'main' && geom.eventHitZones) {
       const hit = geom.eventHitZones.find(z => mx >= z.x && mx <= z.x + z.w && my >= z.y && my <= z.y + z.h);
       canvas.style.cursor = hit ? 'pointer' : 'crosshair';
     }
     if (mx < geom.pad.left || mx > geom.pad.left + geom.plotW) return;
-    const ratio = (mx - geom.pad.left) / geom.plotW;
-    const targetMs = geom.tMin + ratio * (geom.tMax - geom.tMin);
+    const targetMs = geom.tMin + ((mx - geom.pad.left) / geom.plotW) * (geom.tMax - geom.tMin);
     const idx = findClosestMonthIdx(targetMs, geom.startIdx, geom.endIdx);
     const allData = getAllComputed();
     if (idx !== state.hoverIdx) {
@@ -2065,9 +2261,7 @@ function attachChartPointer(canvasId, source) {
     if (state.pinnedEventId) {
       const ev = FINANCIAL_EVENTS.find(e => e.id === state.pinnedEventId);
       state.hoverIdx = ev ? findClosestMonthIdx(parseDayMs(ev.date), startIdx, endIdx) : null;
-    } else {
-      state.hoverIdx = null;
-    }
+    } else state.hoverIdx = null;
     renderMainChart(allData);
     renderIrrChart(allData);
     document.getElementById('mainTooltip').classList.add('hidden');
@@ -2094,23 +2288,17 @@ function attachCompareClick() {
   canvas.style.cursor = 'pointer';
   canvas.addEventListener('click', (e) => {
     const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const hit = compareBarsGeom.find(b => mx >= b.x && mx <= b.x + b.w);
+    const hit = compareBarsGeom.find(b => (e.clientX - rect.left) >= b.x && (e.clientX - rect.left) <= b.x + b.w);
     if (hit) toggleMarketKey(hit.key);
   });
 }
 
 // ============================================================
-// 8. CONTROL SYNC, CSV EXPORT & MASTER RENDER
+// 8. SYNC, CSV EXPORT & MASTER RENDER
 // ============================================================
 function syncSegmented() {
   const apply = (sel, attr, val) => {
-    document.querySelectorAll(sel).forEach(btn => {
-      const on = btn.dataset[attr] === val;
-      btn.classList.remove('bg-[var(--primary)]', 'text-[var(--primary-foreground)]', 'shadow-sm', 'text-[var(--muted-foreground)]');
-      if (on) btn.classList.add('bg-[var(--primary)]', 'text-[var(--primary-foreground)]', 'shadow-sm');
-      else btn.classList.add('text-[var(--muted-foreground)]');
-    });
+    document.querySelectorAll(sel).forEach(btn => btn.classList.toggle('is-active', btn.dataset[attr] === val));
   };
   apply('.strat-btn', 'strat', state.stratMode);
   apply('.ev-mode-btn', 'evmode', state.eventMode);
@@ -2125,17 +2313,13 @@ function renderAll() {
   const allData = getAllComputed();
   const { effMinYear } = getSliceRange();
   const maxY = state.include2026 ? 2026 : 2025;
-  const yrs = maxY - effMinYear + 1;
-
-  document.getElementById('yearRangeLabel').textContent = `${effMinYear}–${maxY}（${yrs}年）`;
+  document.getElementById('yearRangeLabel').textContent = `${effMinYear}–${maxY}（${maxY - effMinYear + 1}年）`;
   document.getElementById('mainChartTitle').textContent = state.mainChartMode === 'index'
     ? '多市場大盤相對走勢同圖對比（含美國利率現金指數）'
     : '多市場累積資產成長同圖對比（每年低點 vs 高點＋美國利率存款）';
   document.getElementById('irrChartTitle').textContent = state.irrMode === 'xirr'
     ? '多市場累積年化報酬率走勢圖（XIRR %）'
-    : state.irrMode === 'total'
-      ? '多市場累積總報酬率走勢圖（%）'
-      : '美國 3 個月期國庫券基準利率歷史走勢（^IRX %）';
+    : state.irrMode === 'total' ? '多市場累積總報酬率走勢圖（%）' : '美國 3 個月期國庫券基準利率歷史走勢（^IRX %）';
 
   renderMarketToggleBar();
   syncSegmented();
@@ -2153,35 +2337,24 @@ function exportCsv() {
   const dep = allData.US_DEPOSIT.ledger;
   const activeStocks = STOCK_KEYS.filter(k => state.activeKeys.has(k));
   const header = ['Year','CumulativeCost','US_AvgRatePct','US_Deposit_Val','US_Deposit_CumInterest'];
-  for (const k of activeStocks) {
-    header.push(`${k}_LowVal`, `${k}_HighVal`, `${k}_LowXIRR`, `${k}_HighXIRR`);
-  }
+  for (const k of activeStocks) header.push(`${k}_LowVal`, `${k}_HighVal`, `${k}_LowXIRR`, `${k}_HighXIRR`);
   const lines = [header.join(',')];
   for (const r of dep) {
     const row = [r.year, r.cumCost, r.avgRate.toFixed(2), Math.round(r.endVal), Math.round(r.cumInterest)];
     for (const k of activeStocks) {
       const snap = allData[k].yearEndSnap.get(r.year);
-      row.push(
-        snap ? Math.round(snap.valLo) : '',
-        snap ? Math.round(snap.valHi) : '',
-        snap && snap.xirrLo !== null ? snap.xirrLo.toFixed(2) : '',
-        snap && snap.xirrHi !== null ? snap.xirrHi.toFixed(2) : ''
-      );
+      row.push(snap ? Math.round(snap.valLo) : '', snap ? Math.round(snap.valHi) : '',
+        snap && snap.xirrLo !== null ? snap.xirrLo.toFixed(2) : '', snap && snap.xirrHi !== null ? snap.xirrHi.toFixed(2) : '');
     }
     lines.push(row.join(','));
   }
   const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = `global_backtest_overlay_${state.startYear}_${state.include2026 ? 2026 : 2025}.csv`;
-  a.click();
+  a.href = url; a.download = `global_backtest_overlay_${state.startYear}_${state.include2026 ? 2026 : 2025}.csv`; a.click();
   URL.revokeObjectURL(url);
 }
 
-// ============================================================
-// 9. INIT
-// ============================================================
 function init() {
   document.querySelectorAll('.preset-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2190,32 +2363,18 @@ function init() {
       else if (p === 'all') state.activeKeys = new Set(['TW', 'US', 'CN_SSE', 'CN_CSI300', 'JP', 'US_DEPOSIT']);
       else if (p === 'twus') state.activeKeys = new Set(['TW', 'US', 'US_DEPOSIT']);
       else if (p === 'twonly') state.activeKeys = new Set(['TW', 'US_DEPOSIT']);
-      state.hoverIdx = null;
-      renderAll();
+      state.hoverIdx = null; renderAll();
     });
   });
 
   document.getElementById('inputAmount').addEventListener('input', (e) => {
-    const v = Number(e.target.value);
-    if (v >= 100 && v <= 1e8) { state.amount = v; renderAll(); }
+    const v = Number(e.target.value); if (v >= 100 && v <= 1e8) { state.amount = v; renderAll(); }
   });
-  document.querySelectorAll('.amt-preset').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.amount = Number(btn.dataset.amt);
-      document.getElementById('inputAmount').value = String(state.amount);
-      renderAll();
-    });
-  });
-  document.getElementById('inputStartYear').addEventListener('input', (e) => {
-    state.startYear = Number(e.target.value);
-    state.hoverIdx = null;
-    renderAll();
-  });
-  document.getElementById('chkInclude2026').addEventListener('change', (e) => {
-    state.include2026 = e.target.checked;
-    state.hoverIdx = null;
-    renderAll();
-  });
+  document.querySelectorAll('.amt-preset').forEach(btn => btn.addEventListener('click', () => {
+    state.amount = Number(btn.dataset.amt); document.getElementById('inputAmount').value = String(state.amount); renderAll();
+  }));
+  document.getElementById('inputStartYear').addEventListener('input', (e) => { state.startYear = Number(e.target.value); state.hoverIdx = null; renderAll(); });
+  document.getElementById('chkInclude2026').addEventListener('change', (e) => { state.include2026 = e.target.checked; state.hoverIdx = null; renderAll(); });
 
   document.querySelectorAll('.strat-btn').forEach(b => b.addEventListener('click', () => { state.stratMode = b.dataset.strat; renderAll(); }));
   document.querySelectorAll('.ev-mode-btn').forEach(b => b.addEventListener('click', () => { state.eventMode = b.dataset.evmode; renderAll(); }));
@@ -2225,29 +2384,17 @@ function init() {
   document.querySelectorAll('.cmp-btn').forEach(b => b.addEventListener('click', () => { state.compareMetric = b.dataset.cmetric; renderAll(); }));
   document.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => { state.eventCat = b.dataset.cat; renderAll(); }));
 
-  document.getElementById('btnClearPin').addEventListener('click', () => {
-    state.pinnedEventId = null; state.hoverIdx = null; renderAll();
-  });
-  document.getElementById('ledgerViewSelect').addEventListener('change', (e) => {
-    state.ledgerView = e.target.value;
-    renderLedger(getAllComputed());
-  });
-  document.getElementById('tableSearch').addEventListener('input', (e) => {
-    state.tableQuery = e.target.value;
-    renderLedger(getAllComputed());
-  });
-  document.getElementById('btnToggleTable').addEventListener('click', () => {
-    state.showAllRows = !state.showAllRows;
-    renderLedger(getAllComputed());
-  });
+  document.getElementById('btnClearPin').addEventListener('click', () => { state.pinnedEventId = null; state.hoverIdx = null; renderAll(); });
+  document.getElementById('ledgerViewSelect').addEventListener('change', (e) => { state.ledgerView = e.target.value; renderLedger(getAllComputed()); });
+  document.getElementById('tableSearch').addEventListener('input', (e) => { state.tableQuery = e.target.value; renderLedger(getAllComputed()); });
+  document.getElementById('btnToggleTable').addEventListener('click', () => { state.showAllRows = !state.showAllRows; renderLedger(getAllComputed()); });
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
   document.getElementById('btnResetParams').addEventListener('click', () => {
     state.activeKeys = new Set(['TW', 'US', 'CN_SSE', 'JP', 'US_DEPOSIT']);
     state.amount = 10000; state.startYear = 1999; state.include2026 = false;
     state.stratMode = 'both'; state.eventMode = 'key'; state.scaleMode = 'linear';
     state.mainChartMode = 'portfolio'; state.irrMode = 'xirr'; state.compareMetric = 'xirr';
-    state.eventCat = 'all'; state.pinnedEventId = null; state.hoverIdx = null;
-    state.ledgerView = 'MULTI';
+    state.eventCat = 'all'; state.pinnedEventId = null; state.hoverIdx = null; state.ledgerView = 'MULTI';
     document.getElementById('inputAmount').value = '10000';
     document.getElementById('inputStartYear').value = '1999';
     document.getElementById('chkInclude2026').checked = false;
